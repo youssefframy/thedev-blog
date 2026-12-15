@@ -8,7 +8,7 @@ glyph: "☁"
 readMins: 5
 ---
 
-In December 2026 I had the chance to be one of the instructors at the **Amazon AI Academy at GITEX Global 2026** in Dubai, delivering AWS-led training alongside Ahmed ElMahdi, a fellow AWS Champion Authorized Instructor.
+I had the chance to be one of the instructors at the **Amazon AI Academy at GITEX Global 2026** in Dubai, delivering AWS-led training alongside Ahmed ElMahdi, a fellow AWS Champion Authorized Instructor.
 
 ![Presenting at the AWS AI Training Academy, GITEX Dubai 2026, with my co-instructor](/images/blog/gitex-2026/on-stage.webp)
 
@@ -16,8 +16,8 @@ In December 2026 I had the chance to be one of the instructors at the **Amazon A
 
 The Academy ran over four days, split into two kinds of day:
 
-- **Learn Days** (Tuesday 8 and Thursday 10 December): expert-led sessions from AI foundations to agentic AI.
-- **Build Days** (Wednesday 9 and Friday 11 December): a team-based build challenge with guided support from AWS instructors, where attendees build, test and present their own solution.
+- **Learn Days**: expert-led sessions from AI foundations to agentic AI.
+- **Build Days**: a team-based build challenge with guided support from AWS instructors, where attendees build, test and present their own solution.
 
 The Learn Day content covered four topics: AI Foundations and RAG, Agentic AI Foundations, What is AgentCore, and Skill Builder with a Kiro walkthrough. Attending at least one Learn Day and one Build Day unlocks the certification pathway.
 

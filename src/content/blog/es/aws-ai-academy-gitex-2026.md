@@ -8,7 +8,7 @@ glyph: "☁"
 readMins: 5
 ---
 
-En diciembre de 2026 tuve la oportunidad de ser uno de los instructores de la **Amazon AI Academy en GITEX Global 2026** en Dubái, impartiendo formación liderada por AWS junto a Ahmed ElMahdi, también AWS Champion Authorized Instructor.
+Tuve la oportunidad de ser uno de los instructores de la **Amazon AI Academy en GITEX Global 2026** en Dubái, impartiendo formación liderada por AWS junto a Ahmed ElMahdi, también AWS Champion Authorized Instructor.
 
 ![Presentando en la AWS AI Training Academy, GITEX Dubái 2026, con mi coinstructor](/images/blog/gitex-2026/on-stage.webp)
 
@@ -16,8 +16,8 @@ En diciembre de 2026 tuve la oportunidad de ser uno de los instructores de la **
 
 La Academy duró cuatro días, divididos en dos tipos de jornada:
 
-- **Learn Days** (martes 8 y jueves 10 de diciembre): sesiones dirigidas por expertos, desde los fundamentos de la IA hasta la IA agéntica.
-- **Build Days** (miércoles 9 y viernes 11 de diciembre): un reto de construcción por equipos con apoyo guiado de los instructores de AWS, donde los asistentes construyen, prueban y presentan su propia solución.
+- **Learn Days**: sesiones dirigidas por expertos, desde los fundamentos de la IA hasta la IA agéntica.
+- **Build Days**: un reto de construcción por equipos con apoyo guiado de los instructores de AWS, donde los asistentes construyen, prueban y presentan su propia solución.
 
 El contenido de los Learn Days cubría cuatro temas: fundamentos de IA y RAG, fundamentos de IA agéntica, qué es AgentCore, y Skill Builder con un recorrido por Kiro. Asistir al menos a un Learn Day y a un Build Day desbloquea la ruta de certificación.
 
