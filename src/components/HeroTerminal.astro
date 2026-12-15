@@ -1,72 +1,28 @@
 ---
-// Hero terminal — typewriter self-types on load (reduced-motion aware)
-// data-open-shell: Phase 6 wires this up to open the interactive shell
+// Hero terminal. Content is real: the latest posts come from the collection. Typing runs on
+// the GSAP clock from src/motion/home.ts; without JS (or with reduced motion) the full text shows.
+import type { Article } from '../lib/articles';
+
+interface Props {
+  articles: Article[];
+}
+const { articles } = Astro.props;
 ---
 
-<div class="term nb-terminal" data-open-shell title="Click to open the shell (coming soon)">
+<div class="term nb-terminal" data-open-shell>
   <div class="nb-terminal__bar">
     <div class="nb-terminal__dots"><i></i><i></i><i></i></div>
-    <span class="nb-terminal__title">~/thedev — zsh</span>
-    <span class="term__cta">click to run ❯</span>
+    <span class="nb-terminal__title">~/thedev · zsh</span>
+    <button type="button" class="term__cta" data-open-shell>click to run ❯</button>
   </div>
-  <div class="nb-terminal__body" id="heroTermBody">
-    <span class="nb-prompt typed">whoami</span>
-    <span class="out">the developer. writes things down so you don't have to.</span>
+  <div class="nb-terminal__body" data-term-body>
+    <span class="nb-prompt typed" data-type>whoami</span>
+    <span class="out" data-type>the developer. writes things down so you don't have to.</span>
     <span class="sp"></span>
-    <span class="nb-prompt typed">ls ~/posts | tail -3</span>
-    <span class="out ok">killing-cold-starts.md</span>
-    <span class="out ok">choose-boring-architecture.md</span>
-    <span class="out ok">type-safe-env.md</span>
+    <span class="nb-prompt typed" data-type>{`ls -t ~/posts | head -${articles.length}`}</span>
+    {articles.map((a) => <span class="out ok" data-type>{`${a.baseSlug}.md`}</span>)}
     <span class="sp"></span>
-    <span class="nb-prompt typed">cat status</span>
-    <span class="out blue">● shipping<span class="cursor"></span></span>
+    <span class="nb-prompt typed" data-type>uptime</span>
+    <span class="out blue" data-line><span class="dot-live" aria-hidden="true">●</span> shipping · up <span data-uptime>00:00:00</span><span class="cursor"></span></span>
   </div>
 </div>
-
-<script>
-  function typeTerminal() {
-    const body = document.getElementById('heroTermBody');
-    if (!body) return; // not present on this page
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const lines = Array.from(body.children) as HTMLElement[];
-    // Snapshot original content
-    const data = lines.map((el) => ({
-      el,
-      html: el.innerHTML,
-      text: el.textContent ?? '',
-      hasEl: el.children.length > 0,
-      spacer: el.classList.contains('sp'),
-      cmd: el.classList.contains('nb-prompt'),
-    }));
-
-    // Clear all non-spacers
-    data.forEach((d) => {
-      if (!d.spacer) { if (d.hasEl) d.el.innerHTML = ''; else d.el.textContent = ''; }
-    });
-
-    let i = 0;
-    function nextLine() {
-      if (i >= data.length) return;
-      const d = data[i];
-      if (d.spacer) { i++; return nextLine(); }
-      if (d.hasEl) { d.el.innerHTML = d.html; i++; return setTimeout(nextLine, 300); }
-      const full = d.text;
-      let c = 0;
-      const speed = d.cmd ? 36 : 12;
-      (function typeChar() {
-        d.el.textContent = full.slice(0, c);
-        if (c++ <= full.length) setTimeout(typeChar, speed);
-        else { i++; setTimeout(nextLine, d.cmd ? 200 : 90); }
-      })();
-    }
-    nextLine();
-    // Safety net: ensure full content even if animation is interrupted
-    setTimeout(() => {
-      data.forEach((d) => { if (!d.spacer) d.el.innerHTML = d.html; });
-    }, 4500);
-  }
-
-  // Run on first load and after every client-side navigation
-  document.addEventListener('astro:page-load', typeTerminal);
-</script>

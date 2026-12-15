@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import FilterablePosts from '../components/FilterablePosts.astro';
+import TopicBand from '../components/TopicBand.astro';
+import PostStage from '../components/PostStage.astro';
 import Newsletter from '../components/Newsletter.astro';
 import { getArticles } from '../lib/articles';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
@@ -9,6 +10,9 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 const articles = await getArticles();
 ---
 
-<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} page="home">
-  <Hero articleCount={articles.length} />
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} page="home" smooth>
+  <Hero articles={articles} />
+  <TopicBand />
+  {articles.length > 0 && <PostStage articles={articles.slice(0, 5)} total={articles.length} />}
+  <Newsletter />
 </BaseLayout>

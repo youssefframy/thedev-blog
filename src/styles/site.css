@@ -7,7 +7,7 @@
    ===================================================================== */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html:not(.lenis) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
@@ -154,7 +154,7 @@ img { max-width: 100%; display: block; }
 
 /* ============================ POST CARDS ============================ */
 .posts-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
-.posts-head h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem,3vw,2rem); letter-spacing: -.02em; }
+.posts-head :is(h1, h2) { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem,3vw,2rem); letter-spacing: -.02em; }
 
 .post-grid { display: grid; grid-template-columns: 1fr; gap: 1.6rem; }
 .card {
@@ -284,11 +284,6 @@ img { max-width: 100%; display: block; }
 .toast.show { transform: translateX(-50%) translateY(0); }
 .toast svg { width: 20px; height: 20px; }
 
-/* ============================ REVEAL ============================ */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal { transform: translateY(12px); transition: transform .5s var(--ease-out); }
-  .reveal.in { transform: none; }
-}
 
 /* ============================ MOTION ============================ */
 @media (prefers-reduced-motion: no-preference) {

@@ -1,66 +1,47 @@
 ---
 import HeroTerminal from './HeroTerminal.astro';
 import { CATS } from '../consts';
+import type { Article } from '../lib/articles';
 
 interface Props {
-  articleCount: number;
+  articles: Article[];
 }
-const { articleCount } = Astro.props;
+const { articles } = Astro.props;
 const topicCount = CATS.length;
 ---
 
-<section class="wrap">
+<section class="wrap" data-hero>
   <div class="hero">
-    <!-- Left: text -->
     <div class="hero__text">
-      <span class="kicker">thedev — technical blog</span>
+      <span class="kicker" data-hero-in>thedev · technical blog</span>
       <h1 class="hero__title">
-        Not your traditional developer.
-        <span class="box">the</span>
-        <span class="accent">developer.</span>
+        <span class="hero__lead" data-split="lines" data-intro>Not your traditional developer.</span>
+        <span class="hero__l2">
+          <span class="box" data-hero-box>the</span>
+          <span class="accent" data-hero-type>developer.<span class="cursor" aria-hidden="true"></span></span>
+        </span>
       </h1>
-      <p class="hero__sub">
+      <p class="hero__sub" data-hero-in>
         Sharing what I've learned so you don't have to learn it the hard way. Cutting through the hype to focus on what actually ships.
       </p>
-      <div class="btn-row" style="margin-top:1.6rem">
+      <div class="btn-row" style="margin-top:1.6rem" data-hero-in>
         <a class="nb-btn" href="/articles">Read latest</a>
         <a class="nb-btn nb-btn--white" href="/about">About me</a>
       </div>
-      <div class="hero__stats">
+      <div class="hero__stats" data-hero-in>
         <div>
-          <span class="stat-n" data-count={articleCount} id="statArticles">{articleCount}</span>
+          <span class="stat-n" data-count={articles.length}>{articles.length}</span>
           <span class="stat-l">// articles</span>
         </div>
         <div>
-          <span class="stat-n" data-count={topicCount} id="statTopics">{topicCount}</span>
+          <span class="stat-n" data-count={topicCount}>{topicCount}</span>
           <span class="stat-l">// topics</span>
         </div>
       </div>
     </div>
 
-    <!-- Right: terminal -->
-    <div class="hero__visual">
-      <HeroTerminal />
+    <div class="hero__visual" data-hero-visual>
+      <HeroTerminal articles={articles.slice(0, 3)} />
     </div>
   </div>
 </section>
-
-<script>
-  function countUp(el: HTMLElement) {
-    const target = parseInt(el.getAttribute('data-count') ?? '0', 10);
-    if (target > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let cur = 0;
-      const step = Math.ceil(target / 30);
-      const iv = setInterval(() => {
-        cur += step;
-        if (cur >= target) { cur = target; clearInterval(iv); }
-        el.textContent = String(cur);
-      }, 28);
-    }
-  }
-
-  const statArticles = document.getElementById('statArticles') as HTMLElement | null;
-  const statTopics = document.getElementById('statTopics') as HTMLElement | null;
-  if (statArticles) countUp(statArticles);
-  if (statTopics) countUp(statTopics);
-</script>

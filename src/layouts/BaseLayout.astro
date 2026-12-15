@@ -9,6 +9,7 @@ import type { Locale } from '../lib/i18n';
 import '../styles/tokens.css';
 import '../styles/components.css';
 import '../styles/site.css';
+import '../styles/motion.css';
 
 interface Props {
   title?: string;
@@ -16,6 +17,8 @@ interface Props {
   ogImage?: string;
   /** data-page attribute for aria-current nav highlighting */
   page?: string;
+  /** Opt in to Lenis smooth scroll (home only: reading pages keep native scroll) */
+  smooth?: boolean;
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
@@ -34,6 +37,7 @@ const {
   description = SITE_DESCRIPTION,
   ogImage,
   page = '',
+  smooth = false,
   type,
   publishedTime,
   modifiedTime,
@@ -63,6 +67,12 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
       alternates={alternates}
     />
 
+    <!-- Motion flags before first paint: hidden-until-revealed states are gated on html.motion -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+
     <!-- FOUC guard: apply persisted theme before paint + preserve across SPA navigations -->
     <script is:inline>
       (function () {
@@ -86,7 +96,10 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
   <body data-page={page}>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header page={page} lang={lang} langTargets={langTargets} />
-    <main id="main-content">
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="curtain__panel"><span class="curtain__label" data-curtain-label></span></div>
+    </div>
+    <main id="main-content" data-smooth={smooth ? '' : undefined}>
       <slot />
     </main>
     <!-- <Footer /> -->
@@ -96,7 +109,8 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
     <!-- Global site scripts -->
     <script>
       import { initThemeToggle } from '../scripts/theme';
-      import { wireReveal } from '../scripts/reveal';
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
       import { toast } from '../scripts/toast';
 
       // ── One-time globals (document/window survive SPA swaps) ──────────────
@@ -120,8 +134,10 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
       // astro:page-load fires on first load AND after each client-side swap.
       document.addEventListener('astro:page-load', () => {
         initThemeToggle(); // wires fresh #themeToggle button, restores icon
-        wireReveal();      // sets up IntersectionObserver on .reveal elements
       });
+
+      // Motion engine: one clock (GSAP ticker), page lifecycle via the ClientRouter events
+      start(setupMotion);
     </script>
   </body>
 </html>

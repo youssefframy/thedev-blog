@@ -21,8 +21,8 @@ const catCounts = CATS.reduce<Record<string, number>>((acc, cat) => {
 
 <main class="wrap section" id="latest" style="padding-top:1rem">
   <div class="posts-head">
-    <h2>Latest writing</h2>
-    <span class="kicker" id="resultCount">{rest.length} posts</span>
+    <h1>Latest writing</h1>
+    <span class="kicker" id="resultCount">{articles.length} posts</span>
   </div>
 
   <!-- Filter chips (server-rendered with real counts) -->
@@ -38,11 +38,11 @@ const catCounts = CATS.reduce<Record<string, number>>((acc, cat) => {
   </div>
 
   <!-- Featured card (hidden when a category filter is active) -->
-  {featured && <FeaturedCard article={featured} />}
+  {featured && <div data-reveal="stamp"><FeaturedCard article={featured} /></div>}
 
   <!-- Post grid — all cards server-rendered; JS shows/hides on filter -->
   <!-- Note: featured article also appears here (hidden) so category filters show it -->
-  <div class="post-grid" id="postGrid">
+  <div class="post-grid" id="postGrid" data-stagger>
     {featured && (
       <PostCard article={featured} index={0} vt={false} data-featured-dup="true" style="display:none" />
     )}
@@ -57,6 +57,7 @@ const catCounts = CATS.reduce<Record<string, number>>((acc, cat) => {
 </main>
 
 <script>
+  import { gsap } from 'gsap';
   // astro:page-load fires on first load and after every client-side navigation.
   // All element references are captured fresh so they always point to current DOM.
   document.addEventListener('astro:page-load', () => {
@@ -68,31 +69,21 @@ const catCounts = CATS.reduce<Record<string, number>>((acc, cat) => {
     const noPosts = document.getElementById('noPosts') as HTMLElement;
     const resultCount = document.getElementById('resultCount')!;
     const allCards = Array.from(postGrid.querySelectorAll<HTMLElement>('.card'));
-    const totalRest = allCards.length;
+    const totalRest = allCards.filter((c) => c.dataset.featuredDup !== 'true').length + (featuredCard ? 1 : 0);
 
     let active = 'All';
 
+    // Filter change: the visible cards land again in sequence (the engine handles first load)
     function staggerIn(cards: HTMLElement[]) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) { cards.forEach((c) => c.classList.add('in')); return; }
-      cards.forEach((c, i) => {
-        c.style.transitionDelay = `${Math.min(i, 8) * 55}ms`;
-        c.classList.add('reveal');
-      });
-      requestAnimationFrame(() => cards.forEach((c) => c.classList.add('in')));
-      setTimeout(() => {
-        cards.forEach((c) => {
-          c.classList.remove('reveal', 'in');
-          c.style.transitionDelay = '';
-        });
-      }, 650 + Math.min(cards.length, 8) * 55);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      gsap.fromTo(cards, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'expo.out', stagger: 0.05, clearProps: 'transform' });
     }
 
     function applyFilter(cat: string) {
       active = cat;
 
       // Update chip aria-pressed
-      filterbar.querySelectorAll<HTMLButtonElement>('.chip').forEach((btn) => {
+      filterbar!.querySelectorAll<HTMLButtonElement>('.chip').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.cat === cat));
       });
 
@@ -134,11 +125,5 @@ const catCounts = CATS.reduce<Record<string, number>>((acc, cat) => {
       applyFilter(btn.dataset.cat ?? 'All');
     });
 
-    // Initial entrance stagger for cards visible on load (exclude the hidden dup)
-    staggerIn(allCards.filter((c) => {
-      if (c.dataset.featuredDup === 'true') return false;
-      const r = c.getBoundingClientRect();
-      return r.top < window.innerHeight;
-    }));
   });
 </script>

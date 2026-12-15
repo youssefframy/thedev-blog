@@ -1,0 +1,17 @@
+---
+// Decorative topic band. Idle motion: it drifts at rest and leans into scroll velocity.
+import { CATS } from '../consts';
+const words = [...CATS];
+---
+
+<div class="band" data-band aria-hidden="true">
+  <div class="band__track" data-band-track>
+    {[0, 1].map(() => (
+      <div class="band__set" data-band-set>
+        {words.map((w, i) => (
+          <span class:list={['band__word', { 'is-fill': i % 2 === 0 }]}>{w}<i class="band__sep">/</i></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

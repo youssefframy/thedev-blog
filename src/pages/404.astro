@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getArticles } from '../lib/articles';
+
+const latest = (await getArticles()).slice(0, 3);
+---
+
+<BaseLayout title="Not found" description="That page does not exist." page="">
+  <div class="wrap nf">
+    <h1 class="nf__code" data-reveal="stamp"><span class="box">404</span></h1>
+    <div class="term nb-terminal nf__term" style="transform:none;animation:none;cursor:auto" data-reveal="up" data-delay="0.15">
+      <div class="nb-terminal__bar">
+        <div class="nb-terminal__dots"><i></i><i></i><i></i></div>
+        <span class="nb-terminal__title">~/thedev · zsh</span>
+      </div>
+      <div class="nb-terminal__body">
+        <span class="nb-prompt">cd ~/that-page</span>
+        <span class="out err">zsh: no such file or directory: that-page</span>
+        <span class="sp"></span>
+        <span class="nb-prompt">ls -t ~/posts | head -{latest.length}</span>
+        {latest.map((a) => <span class="out"><a href={a.url}>{a.baseSlug}.md</a></span>)}
+        <span class="sp"></span>
+        <span class="nb-prompt">cd ~</span>
+        <span class="out"><a href="/">take me home →</a></span>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

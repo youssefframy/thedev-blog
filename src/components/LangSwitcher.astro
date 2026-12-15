@@ -16,7 +16,7 @@ const FULL_LABEL: Record<Locale, string> = { en: 'English', fr: 'Français', es:
 	<button
 		class="icon-btn lang-trigger"
 		id="langTrigger"
-		aria-label={`Language: ${FULL_LABEL[current]}`}
+		aria-label={`${LABEL[current]}, language: ${FULL_LABEL[current]}`}
 		aria-haspopup="listbox"
 		aria-expanded="false"
 	>

@@ -1,0 +1,73 @@
+---
+// Signature moment. A sticky terminal "opens" whichever post is centred while you scroll the
+// index. The list is real, linked content and is complete without JS: the terminal only echoes
+// the active row's metadata (src/motion/home.ts drives it from one variable: the active index).
+import type { Article } from '../lib/articles';
+
+interface Props {
+  articles: Article[];
+  total: number;
+}
+const { articles, total } = Astro.props;
+const first = articles[0];
+const pad = (n: number) => String(n).padStart(2, '0');
+const filled = Math.round(8 / articles.length);
+const meter = `[${'█'.repeat(filled)}${'░'.repeat(8 - filled)}]`;
+const tags0 = first.tags.map((t) => `#${t}`).join(' ');
+---
+
+<section class="stage wrap" data-stage aria-labelledby="stage-h">
+  <div class="stage__head">
+    <span class="kicker">ls -t ~/posts</span>
+    <h2 id="stage-h" class="stage__h" data-split="lines">Latest writing</h2>
+  </div>
+
+  <div class="stage__grid">
+    <div class="stage__pin">
+      <div class="stage__term nb-terminal" aria-hidden="true">
+        <div class="nb-terminal__bar">
+          <div class="nb-terminal__dots"><i></i><i></i><i></i></div>
+          <span class="nb-terminal__title">~/thedev/posts</span>
+        </div>
+        <div class="nb-terminal__body">
+          <span class="nb-prompt" data-stage-cmd>{`cat ${first.baseSlug}.md`}</span>
+          <span class="out" data-stage-out>
+            <span class="row"><span class="k">category</span>{first.cat}</span>
+            <span class="row"><span class="k">date</span>{first.date}</span>
+            <span class="row"><span class="k">read</span>{first.readMins} min</span>
+            <span class="row"><span class="k">tags</span>{tags0}</span>
+          </span>
+          <span class="out stage__bar"><span data-stage-meter>{meter}</span> <span data-stage-count>{pad(1)}/{pad(articles.length)}</span></span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="stage__list">
+      {articles.map((a, i) => (
+        <li
+          class:list={['stage__item', { 'is-active': i === 0 }]}
+          data-stage-item
+          data-slug={a.baseSlug}
+          data-cat={a.cat}
+          data-date={a.date}
+          data-mins={a.readMins}
+          data-tags={a.tags.map((t) => `#${t}`).join(' ')}
+        >
+          <a href={a.url} class="stage__link" data-stage-link>
+            <span class="stage__idx" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="stage__text">
+              <span class="stage__meta">{a.cat} · {a.date} · {a.readMins} min</span>
+              <span class="stage__title">{a.title}</span>
+              <span class="stage__excerpt">{a.excerpt}</span>
+            </span>
+            <span class="stage__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="stage__all">
+    <a class="nb-btn nb-btn--white" href="/articles">All {total} articles →</a>
+  </div>
+</section>

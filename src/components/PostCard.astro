@@ -8,15 +8,14 @@ interface Props extends HTMLAttributes<'a'> {
   /** Set to false to suppress transition:name directives (e.g. the hidden featured-dup card) */
   vt?: boolean;
 }
-const { article: a, index: i, vt = true, style: extraStyle, ...rest } = Astro.props;
-const delay = Math.min(Math.max(i, 0), 8) * 55;
+const { article: a, index: _i, vt = true, style: extraStyle, ...rest } = Astro.props;
 ---
 
 <a
-  class="card reveal"
+  class="card"
   href={a.url}
   data-cat={a.cat}
-  style={[`transition-delay:${delay}ms`, extraStyle].filter(Boolean).join(';')}
+  style={extraStyle}
   {...rest}
 >
   <div class={`card__thumb ${a.catClass}`}>

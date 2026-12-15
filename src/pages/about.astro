@@ -17,26 +17,26 @@ const PROVIDERS = CERT_PROVIDERS;
     <div class="about-hero">
       <div>
         <span class="kicker">// whoami</span>
-        <h1 class="page-title">I'm <span class="accent">thedev</span>. I write things down.</h1>
+        <h1 class="page-title" data-split="lines" data-intro>I'm <span class="accent">thedev</span>. I write things down.</h1>
         <p class="page-lead">Cloud-leaning software engineer, AWS Community Builder, and a chronic note-taker. This blog is where the notes live — the stuff I wish someone had written before I learned it the hard way at 2am.</p>
         <div class="btn-row" style="margin-top:1.6rem">
           <a class="nb-btn" href="/contact">Get in touch</a>
           <a class="nb-btn nb-btn--white" href="/#latest">Read the blog</a>
         </div>
       </div>
-      <div class="about-card">
+      <div data-reveal="stamp" data-intro data-delay="0.2"><div class="about-card">
         <span class="about-card__av">td</span>
         <div class="about-card__rows">
           <div class="kv"><span>role</span><b>Software Engineer</b></div>
           <div class="kv"><span>focus</span><b>Cloud · Frontend · Backend</b></div>
           <div class="kv"><span>coffee</span><b>required</b></div>
         </div>
-      </div>
+      </div></div>
     </div>
   </section>
 
   <!-- ===== AWS COMMUNITY BUILDER ===== -->
-  <section class="wrap section" style="padding-block:1.5rem">
+  <section class="wrap section" style="padding-block:1.5rem" data-reveal="up">
     <div class="cb-banner">
       <div class="cb-banner__mark">☁</div>
       <div>
@@ -49,7 +49,7 @@ const PROVIDERS = CERT_PROVIDERS;
   </section>
 
   <!-- ===== CERTIFICATIONS ===== -->
-  <section class="wrap section" id="certs" style="padding-top:0">
+  <section class="wrap section" id="certs" style="padding-top:0" data-reveal="up">
     <div class="cert-head">
       <div>
         <span class="kicker">// credentials</span>
@@ -88,7 +88,7 @@ const PROVIDERS = CERT_PROVIDERS;
   </section>
 
   <!-- ===== WHAT I WRITE ABOUT ===== -->
-  <section class="wrap section">
+  <section class="wrap section" data-reveal="up">
     <div class="posts-head"><h2>What I write about</h2><span class="kicker">// topics</span></div>
     <div class="topic-grid">
       {CATEGORIES.map((t) => {
@@ -106,7 +106,7 @@ const PROVIDERS = CERT_PROVIDERS;
   </section>
 
   <!-- ===== TERMINAL CTA ===== -->
-  <section class="wrap section" style="padding-top:0">
+  <section class="wrap section" style="padding-top:0" data-reveal="up">
     <div class="term-cta nb-terminal">
       <div class="nb-terminal__bar">
         <div class="nb-terminal__dots"><i></i><i></i><i></i></div>

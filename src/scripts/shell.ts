@@ -419,6 +419,7 @@ function buildShell(): void {
   if (shell.built) return;
   const el = document.createElement('div');
   el.className = 'term-shell';
+  el.setAttribute('data-lenis-prevent', ''); // the shell scrolls on its own, not the page behind it
   el.id = 'termShell';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML =

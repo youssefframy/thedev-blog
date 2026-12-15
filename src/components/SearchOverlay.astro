@@ -3,7 +3,7 @@ import { getArticles } from '../lib/articles';
 const articles = await getArticles();
 ---
 
-<div class="search-overlay" id="searchOverlay" transition:persist="search">
+<div class="search-overlay" id="searchOverlay" transition:persist="search" data-lenis-prevent>
   <div class="search-overlay__scrim" data-close></div>
   <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
 

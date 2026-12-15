@@ -161,19 +161,13 @@ const vtSlug = toVtSlug(effectiveBaseSlug);
       });
     }
 
-    // ---- scrollspy + reading progress ----
-    const progressEl = document.getElementById('progress') as HTMLElement | null;
-
+    // ---- scrollspy (reading progress lives in src/motion/article.ts on the GSAP clock) ----
     let rafPending = false;
     function onScroll() {
       if (rafPending) return;
       rafPending = true;
       requestAnimationFrame(() => {
         rafPending = false;
-        const st = window.pageYOffset || document.documentElement.scrollTop;
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        if (progressEl) progressEl.style.width = (docH > 0 ? Math.min(100, (st / docH) * 100) : 0) + '%';
-
         let current: TocItem | null = items[0] ?? null;
         for (const it of items) {
           if (it.el.getBoundingClientRect().top - 100 <= 0) current = it;

@@ -33,7 +33,7 @@
 .topic-card:hover { transform: translate(-3px,-3px); box-shadow: var(--shadow-lg); }
 .topic-card__glyph { width: 52px; height: 52px; border: var(--border-width) solid var(--border-color); border-radius: var(--radius-base); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; font-size: 24px; box-shadow: var(--shadow-sm); margin-bottom: .4rem; }
 .topic-card h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; margin: 0; }
-.topic-card p { color: var(--muted-foreground); font-size: .95rem; margin: 0; flex: 1; }
+.topic-card p { color: var(--foreground); font-size: .95rem; margin: 0; flex: 1; }
 .topic-card__count { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--pop-green); margin-top: .4rem; }
 @media (min-width: 560px) { /* sm */ .topic-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 880px) { /* lg */ .topic-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -87,7 +87,10 @@
 .cert-tabs { display: inline-flex; flex-wrap: wrap; border: var(--border-width) solid var(--border-color); border-radius: var(--radius-base); box-shadow: var(--shadow); overflow: hidden; background: var(--surface); margin-bottom: 1.6rem; }
 .cert-tab { display: inline-flex; align-items: center; gap: .5ch; font-family: var(--font-body); font-weight: 700; font-size: 15px; padding: .6em 1.1em; background: transparent; color: var(--foreground); border: none; border-right: var(--border-width-sm) solid var(--border-color); cursor: pointer; transition: background var(--dur-base); }
 .cert-tab:last-child { border-right: none; }
+.cert-tab:hover { background: var(--surface-muted); }
+.cert-tab[data-active="true"]:hover { background: var(--pop-purple); }
 .cert-tab[data-active="true"] { background: var(--main); color: var(--main-foreground); }
+.cert-tab[data-active="true"] .n { opacity: 1; }
 .cert-tab .n { font-family: var(--font-mono); font-size: 12px; font-weight: 700; opacity: .65; }
 
 .cert-grid { display: grid; grid-template-columns: 1fr; gap: .9rem; }
