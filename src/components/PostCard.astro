@@ -15,6 +15,9 @@ const { article: a, index: _i, vt = true, style: extraStyle, ...rest } = Astro.p
   class="card"
   href={a.url}
   data-cat={a.cat}
+  data-umami-event="post-card-click"
+  data-umami-event-slug={a.vtSlug}
+  data-umami-event-url={a.url}
   style={extraStyle}
   {...rest}
 >

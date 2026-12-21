@@ -7,7 +7,7 @@ interface Props {
 const { article: a } = Astro.props;
 ---
 
-<a class="featured" id="featuredCard" href={a.url}>
+<a class="featured" id="featuredCard" href={a.url} data-umami-event="featured-click" data-umami-event-slug={a.vtSlug} data-umami-event-url={a.url}>
   <div class={`featured__media ${a.catClass}`}>
     <span class="nb-badge nb-badge--square cat-tag" style="position:absolute;top:14px;left:14px" transition:name={`vt-badge-${a.vtSlug}`}>
       ★ Featured
