@@ -37,6 +37,9 @@ const FULL_LABEL: Record<Locale, string> = { en: 'English', fr: 'Français', es:
 					class:list={['lang-option', { 'lang-option--active': l === current }]}
 					href={langTargets?.[l] ?? listingUrl(l)}
 					data-lang={l}
+					data-umami-event={l === current ? undefined : 'lang-switch'}
+					data-umami-event-from={current}
+					data-umami-event-to={l}
 					aria-selected={l === current ? 'true' : 'false'}
 				>
 					<span class="lang-option__code">{LABEL[l]}</span>

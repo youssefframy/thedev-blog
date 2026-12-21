@@ -112,11 +112,14 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';
       import { toast } from '../scripts/toast';
+      import { initOutboundLinks } from '../scripts/outbound-links';
 
       // ── One-time globals (document/window survive SPA swaps) ──────────────
 
       // Expose toast globally for components that can't import it directly
       (window as typeof window & { thedevToast: typeof toast }).thedevToast = toast;
+
+      initOutboundLinks();
 
       // Backtick / tilde: open the interactive shell from anywhere
       document.addEventListener('keydown', (e) => {

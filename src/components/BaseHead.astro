@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
+import { PUBLIC_UMAMI_SCRIPT_URL, PUBLIC_UMAMI_WEBSITE_ID } from 'astro:env/client';
 import { SITE_TITLE } from '../consts';
 import type { Locale } from '../lib/i18n';
 
@@ -92,6 +93,11 @@ const jsonLd = type === 'article' ? JSON.stringify({
 
 <!-- JSON-LD structured data -->
 {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+<!-- Umami analytics (production only, only when configured) -->
+{import.meta.env.PROD && PUBLIC_UMAMI_SCRIPT_URL && PUBLIC_UMAMI_WEBSITE_ID && (
+  <script is:inline defer src={PUBLIC_UMAMI_SCRIPT_URL} data-website-id={PUBLIC_UMAMI_WEBSITE_ID}></script>
+)}
 
 <!-- Client-side routing + view transitions (SPA mode) -->
 <ClientRouter />
