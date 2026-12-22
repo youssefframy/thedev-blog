@@ -4,6 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Giscus from '../components/Giscus.astro';
 import PostCard from '../components/PostCard.astro';
+import ViewCount from '../components/ViewCount.astro';
 import { getArticles, toVtSlug } from '../lib/articles';
 import { parseId, type Locale } from '../lib/i18n';
 import '../styles/article.css';
@@ -81,6 +82,7 @@ const vtSlug = toVtSlug(effectiveBaseSlug);
         <span>{dateStr}</span>
         <span class="dot"></span>
         <span>{displayReadMins} min read</span>
+        <ViewCount slug={effectiveBaseSlug} />
       </div>
       <div class="art-tags">
         {tags.map((t) => (
@@ -91,7 +93,7 @@ const vtSlug = toVtSlug(effectiveBaseSlug);
 
     <!-- BODY + TOC -->
     <div class="wrap art-layout" id="article-body">
-      <div class="prose" id="prose">
+      <div class="prose" id="prose" data-slug={effectiveBaseSlug} data-lang={lang}>
         <slot />
       </div>
       <aside class="toc" id="toc" aria-label="Table of contents">
@@ -125,6 +127,8 @@ const vtSlug = toVtSlug(effectiveBaseSlug);
 </BaseLayout>
 
 <script>
+  import { articleContext, track } from '../lib/analytics';
+
   interface TocItem { el: HTMLHeadingElement; link: HTMLAnchorElement; }
 
   // Module-level AbortController: abort previous article's window listeners before
@@ -193,6 +197,8 @@ const vtSlug = toVtSlug(effectiveBaseSlug);
       btn.innerHTML = copySVG + '<span>Copy</span>';
       btn.addEventListener('click', () => {
         const text = preEl.innerText;
+        // Counts the intent to copy, whether or not the clipboard accepts it
+        track('code-copy', { ...articleContext(), code: preEl.dataset.language ?? 'text' });
         if (navigator.clipboard) {
           navigator.clipboard.writeText(text).then(() => {
             btn.innerHTML = checkSVG + '<span>Copied</span>';

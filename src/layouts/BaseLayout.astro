@@ -113,6 +113,8 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
       import { setupMotion } from '../motion/setup';
       import { toast } from '../scripts/toast';
       import { initOutboundLinks } from '../scripts/outbound-links';
+      import { initViewCounts } from '../scripts/views';
+      import { initReadDepth } from '../scripts/reading';
 
       // ── One-time globals (document/window survive SPA swaps) ──────────────
 
@@ -120,6 +122,8 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} — ${SITE_TITLE
       (window as typeof window & { thedevToast: typeof toast }).thedevToast = toast;
 
       initOutboundLinks();
+      initViewCounts();
+      initReadDepth();
 
       // Backtick / tilde: open the interactive shell from anywhere
       document.addEventListener('keydown', (e) => {

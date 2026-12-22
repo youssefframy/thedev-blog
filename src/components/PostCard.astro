@@ -1,6 +1,7 @@
 ---
 import type { Article } from '../lib/articles';
 import type { HTMLAttributes } from 'astro/types';
+import ViewCount from './ViewCount.astro';
 
 interface Props extends HTMLAttributes<'a'> {
   article: Article;
@@ -32,8 +33,9 @@ const { article: a, index: _i, vt = true, style: extraStyle, ...rest } = Astro.p
       {a.date}
       <span class="dot"></span>
       {a.readMins} min
+      <ViewCount slug={a.baseSlug} />
       <span class="dot"></span>
-      {a.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}
+      <span class="card__tags">{a.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}</span>
     </div>
   </div>
 </a>
