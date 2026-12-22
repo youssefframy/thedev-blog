@@ -19,7 +19,6 @@
           required
         />
         <button class="nb-btn" type="submit">Subscribe</button>
-        <p class="news-note">$ joined by 3,100+ builders</p>
       </form>
       <div class="btn-row news-btns">
         <a class="nb-btn nb-btn--sm news-btn-dark" href="/about">More about me</a>
@@ -55,7 +54,7 @@
 
 <script>
   import { actions } from 'astro:actions';
-  import { track } from '../lib/analytics';
+  import { articleContext, track } from '../lib/analytics';
 
   document.addEventListener('astro:page-load', () => {
     const form = document.getElementById('newsletterForm') as HTMLFormElement | null;
@@ -77,6 +76,7 @@
       input.classList.remove('nb-input--error');
 
       if (btn) btn.disabled = true;
+      const context = articleContext(); // read now: the reader may navigate while we wait
       const fd = new FormData();
       fd.append('email', input.value);
       const { error } = await actions.newsletter(fd);
@@ -86,7 +86,7 @@
         toast?.('Something went wrong — try again.');
         return;
       }
-      track('newsletter-subscribe');
+      track('newsletter-subscribe', context);
       input.value = '';
       toast?.("You're in. Check your inbox.");
     });

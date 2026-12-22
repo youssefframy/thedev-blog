@@ -30,6 +30,7 @@ export default defineConfig({
 		schema: {
 			RESEND_API_KEY: envField.string({ context: 'server', access: 'secret' }),
 			RESEND_AUDIENCE_ID: envField.string({ context: 'server', access: 'secret' }),
+			UMAMI_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
 			PUBLIC_UMAMI_SCRIPT_URL: envField.string({ context: 'client', access: 'public', optional: true }),
 			PUBLIC_UMAMI_WEBSITE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
 		},

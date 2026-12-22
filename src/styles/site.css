@@ -176,6 +176,17 @@ img { max-width: 100%; display: block; }
 .card__meta { display: flex; align-items: center; gap: .7rem; margin-top: auto; padding-top: .4rem; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
 .card__meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--muted-foreground); }
 
+/* view counter: inherits the meta row's spacing and colour; stays out of layout until filled */
+.views { display: inline-flex; align-items: center; gap: inherit; white-space: nowrap; }
+.views[hidden] { display: none; }
+/* with a count showing, tags get their own line so the date and read time don't break */
+.card__meta:has(.views:not([hidden])) { flex-wrap: wrap; row-gap: .4rem; }
+.card__meta:has(.views:not([hidden])) .views + .dot { display: none; }
+.card__meta:has(.views:not([hidden])) .card__tags { flex-basis: 100%; }
+.views__body { display: inline-flex; align-items: center; gap: .35rem; }
+.views svg { width: 1.15em; height: 1.15em; }
+.views__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* thumb fills per category */
 .t-aws      { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--pop-yellow) 35%, var(--surface)) 0 14px, var(--surface) 14px 28px); }
 .t-se       { background: color-mix(in srgb, var(--pop-blue) 26%, var(--surface)); }
@@ -209,7 +220,6 @@ img { max-width: 100%; display: block; }
 .newsletter .kicker::before { color: #333; }
 .news-form { display: flex; gap: .7rem; flex-wrap: wrap; }
 .news-form .nb-input { flex: 1; min-width: 200px; background: #fff; color: #111; }
-.news-note { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: #2a2a2a; margin-top: .7rem; }
 /* newsletter button — dark fill so it pops on lavender */
 .newsletter .nb-btn { background: #15102b; color: #fff; border-color: #15102b; }
 .newsletter .nb-btn:hover { background: #000; }

@@ -96,7 +96,7 @@ const jsonLd = type === 'article' ? JSON.stringify({
 
 <!-- Umami analytics (production only, only when configured) -->
 {import.meta.env.PROD && PUBLIC_UMAMI_SCRIPT_URL && PUBLIC_UMAMI_WEBSITE_ID && (
-  <script is:inline defer src={PUBLIC_UMAMI_SCRIPT_URL} data-website-id={PUBLIC_UMAMI_WEBSITE_ID}></script>
+  <script is:inline defer src={PUBLIC_UMAMI_SCRIPT_URL} data-website-id={PUBLIC_UMAMI_WEBSITE_ID} data-performance="true"></script>
 )}
 
 <!-- Client-side routing + view transitions (SPA mode) -->

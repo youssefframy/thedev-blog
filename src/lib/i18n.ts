@@ -1,13 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { LOCALES, DEFAULT_LOCALE, NON_DEFAULT_LOCALES, isLocale, type Locale } from './locales';
 
-export const LOCALES = ['en', 'fr', 'es'] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'en';
-export const NON_DEFAULT_LOCALES = ['fr', 'es'] as const;
-
-export function isLocale(x: string): x is Locale {
-	return (LOCALES as readonly string[]).includes(x);
-}
+export { LOCALES, DEFAULT_LOCALE, NON_DEFAULT_LOCALES, isLocale, type Locale };
 
 /**
  * Derives locale + base slug from a content collection entry id.
