@@ -13,11 +13,11 @@ He desplegado tantos sitios estáticos en AWS que puedo hacerlo con los ojos cer
 
 Primero metí todo eso en un CLI en Go. Luego los agentes de código se volvieron buenos ejecutando comandos, y la pregunta pasó a ser: ¿por qué sigo escribiendo algo? El proyecto ahora es [`site-skills`](https://github.com/youssefframy/site-skills), una pequeña colección de skills para agentes.
 
-<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Resumen animado: la lista manual de AWS, pedirle al agente que despliegue, aprobar los recursos y elegir un estilo de portfolio">
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Resumen animado: la lista manual de AWS, pedirle al agente que despliegue, elegir un estilo de portfolio, aprobar los recursos y la insignia Starstruck">
   <source src="/videos/site-skills.mp4" type="video/mp4">
 </video>
 
-*La versión de 20 segundos, con sonido (en inglés).*
+*La versión de 21 segundos, con sonido (en inglés).*
 
 ## Instálalo y pídelo
 

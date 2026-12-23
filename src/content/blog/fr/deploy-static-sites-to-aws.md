@@ -13,11 +13,11 @@ J'ai déployé assez de sites statiques sur AWS pour le faire les yeux fermés, 
 
 J'ai d'abord enfermé tout ça dans un CLI en Go. Puis les agents de code sont devenus bons pour exécuter des commandes, et la vraie question est devenue : pourquoi est-ce que je tape encore quoi que ce soit ? Le projet s'appelle maintenant [`site-skills`](https://github.com/youssefframy/site-skills), une petite collection de compétences (skills) pour agents.
 
-<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Résumé animé : la liste manuelle AWS, la demande à l'agent, l'approbation des ressources et le choix d'un style de portfolio">
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Résumé animé : la liste manuelle AWS, la demande à l'agent, le choix d'un style de portfolio, l'approbation des ressources et le badge Starstruck">
   <source src="/videos/site-skills.mp4" type="video/mp4">
 </video>
 
-*La version de 20 secondes, avec le son (en anglais).*
+*La version de 21 secondes, avec le son (en anglais).*
 
 ## Installez, puis demandez
 

@@ -13,11 +13,11 @@ I've deployed enough static sites to AWS that I can do it with my eyes closed, a
 
 First I wrapped all of that in a Go CLI. Then coding agents got good at running commands, and the better question became: why am I typing anything at all? So the project is now [`site-skills`](https://github.com/youssefframy/site-skills), a small collection of agent skills.
 
-<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: the manual AWS checklist, asking an agent to deploy, approving the resources, and picking a portfolio style">
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: the manual AWS checklist, asking an agent to deploy, picking a portfolio style, approving the resources, and the Starstruck badge">
   <source src="/videos/site-skills.mp4" type="video/mp4">
 </video>
 
-*The 20-second version, with sound.*
+*The 21-second version, with sound.*
 
 ## Install it, then just ask
 

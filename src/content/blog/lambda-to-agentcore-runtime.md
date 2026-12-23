@@ -14,7 +14,7 @@ I had a pipeline of LLM agent steps running on Lambda, orchestrated by Step Func
   <source src="/videos/lambda-to-agentcore.mp4" type="video/mp4">
 </video>
 
-*The 20-second version, with sound.*
+*The 21-second version, with sound.*
 
 ## Why I moved
 
