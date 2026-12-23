@@ -1,6 +1,6 @@
 ---
 title: "Moving an agent from Lambda to AgentCore Runtime"
-description: "Agent sessions of up to 8 hours: what changes when you leave Lambda, what it costs, and the problems we hit."
+description: "Agent sessions of up to 8 hours: what changes when you leave Lambda, what it costs, and the problems I hit."
 pubDate: 2026-12-23
 category: AWS
 tags: [aws, agentcore, lambda, agents, serverless]
@@ -8,19 +8,25 @@ glyph: "☁"
 readMins: 9
 ---
 
-We had a pipeline of LLM agent steps running on Lambda, orchestrated by Step Functions. Some steps read for dozens of turns and did not fit in one invocation. On our development stage, we moved every model-calling step to Amazon Bedrock AgentCore Runtime. This is what changed, what broke, and when I would not bother.
+I had a pipeline of LLM agent steps running on Lambda, orchestrated by Step Functions. Some steps read for dozens of turns and did not fit in one invocation. On my development stage, I moved every model-calling step to Amazon Bedrock AgentCore Runtime. This is what changed, what broke, and when I would not bother.
 
-## Why we moved
+<video controls preload="none" playsinline poster="/videos/lambda-to-agentcore.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: a Lambda timeout, slicing the work, AgentCore sessions, what broke and when to stay on Lambda">
+  <source src="/videos/lambda-to-agentcore.mp4" type="video/mp4">
+</video>
 
-We designed the pipeline when a Lambda invocation stopped at 15 minutes. To get around it we had cut long agent passes into slices with Lambda durable functions: run 15 turns, save the conversation to S3, resume in a new invocation. It worked, but every pass now carried checkpoint code, and provider outages and hung model calls still had to fit inside one slice's clock.
+*The 20-second version, with sound.*
 
-**Check the limit before you copy that reasoning.** The [Lambda limits page](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html) now says 1,800 seconds (30 minutes), and it applies to synchronous invocations too. If your longest job is 20 minutes, the case for moving is much weaker than it was for us.
+## Why I moved
 
-AgentCore Runtime gives each session its own microVM for [up to 8 hours](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html). That is sixteen times Lambda's 30 minutes, and it was one of the main reasons we moved. This post is about those microVMs; AgentCore's separate Instances compute type has longer limits.
+I designed the pipeline when a Lambda invocation stopped at 15 minutes. To get around it I had cut long agent passes into slices with Lambda durable functions: run 15 turns, save the conversation to S3, resume in a new invocation. It worked, but every pass now carried checkpoint code, and provider outages and hung model calls still had to fit inside one slice's clock.
+
+**Check the limit before you copy that reasoning.** The [Lambda limits page](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html) now says 1,800 seconds (30 minutes), and it applies to synchronous invocations too. If your longest job is 20 minutes, the case for moving is much weaker than it was for me.
+
+AgentCore Runtime gives each session its own microVM for [up to 8 hours](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html). That is sixteen times Lambda's 30 minutes, and it was one of the main reasons I moved. This post is about those microVMs; AgentCore's separate Instances compute type has longer limits.
 
 ## The 8-hour session
 
-What it changed for us: an agent pass no longer has to be cut to fit a clock. It can read for as many turns as the job needs, and wait out a provider outage, inside one session. We still run it in slices to cap the number of turns, but a new slice no longer needs a new invocation.
+What it changed for me: an agent pass no longer has to be cut to fit a clock. It can read for as many turns as the job needs, and wait out a provider outage, inside one session. I still run it in slices to cap the number of turns, but a new slice no longer needs a new invocation.
 
 **You do not get 8 hours by default in a request.** The [quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html) are different per call style:
 
@@ -53,7 +59,7 @@ Plan for three things:
 - **A long limit is a long bill.** Give every job its own deadline and stop the session when it passes.
 - **8 hours is a ceiling, not a guarantee.** Keep progress somewhere outside the session so a lost one is not a lost day.
 
-Our runs took 101 and 166 minutes across many sessions; we have not pushed a single session near 8 hours.
+My runs took 101 and 166 minutes across many sessions; I have not pushed a single session near 8 hours.
 
 ## What changes
 
@@ -92,7 +98,7 @@ Do not send two requests for one session at the same time on Lambda: nothing loc
 
 ## Keeping Step Functions
 
-We did not move orchestration into the runtime. The state machine keeps its fan-out, `Retry` and `Catch`; only the target of each task changed.
+I did not move orchestration into the runtime. The state machine keeps its fan-out, `Retry` and `Catch`; only the target of each task changed.
 
 ```
 Step Functions ── lambda:invoke.waitForTaskToken ──► dispatcher (small Lambda)
@@ -109,21 +115,21 @@ Three rules made it behave:
 2. **The runtime reports the outcome itself**, with the same error names the Lambda used, so `Retry` and `Catch` did not change.
 3. **Each step has a host flag** (`lambda` or `agentcore`) set at deploy time, so rollback is a redeploy.
 
-You may not need the dispatcher. In a short test, Step Functions called `invokeAgentRuntime.waitForTaskToken` directly: the 202 showed up as `TaskSubmitted` and the state waited for the runtime's report. We kept the dispatcher until we had mapped the direct call's error names for every step.
+You may not need the dispatcher. In a short test, Step Functions called `invokeAgentRuntime.waitForTaskToken` directly: the 202 showed up as `TaskSubmitted` and the state waited for the runtime's report. I kept the dispatcher until I had mapped the direct call's error names for every step.
 
 ## What broke
 
-**Sessions outlived their Step Functions state.** A state timed out and Step Functions moved on, but the session kept calling the model for 1.5 to 6 more minutes and then reported to a dead token. That is model spend nobody receives. Stopping the state machine does not stop a session. We now send the state's own time limit with the job, and the runtime ends its container when the limit passes or the task token is gone.
+**Sessions outlived their Step Functions state.** A state timed out and Step Functions moved on, but the session kept calling the model for 1.5 to 6 more minutes and then reported to a dead token. That is model spend nobody receives. Stopping the state machine does not stop a session. I now send the state's own time limit with the job, and the runtime ends its container when the limit passes or the task token is gone.
 
-**A retry reused a session ID.** In the direct-call version, our usual `States.Timeout` retry ran a second attempt on the same session while the first could still be running. The fix was to drop that retry and call `stopRuntimeSession` on timeout.
+**A retry reused a session ID.** In the direct-call version, my usual `States.Timeout` retry ran a second attempt on the same session while the first could still be running. The fix was to drop that retry and call `stopRuntimeSession` on timeout.
 
-**Every assistant call returned an empty answer.** We had copied `maxTokens` caps of 200 to 600 from the Lambdas. With reasoning on, reasoning tokens count against the cap and used all of it before any text appeared. The code's fallback path hid the failure.
+**Every assistant call returned an empty answer.** I had copied `maxTokens` caps of 200 to 600 from the Lambdas. With reasoning on, reasoning tokens count against the cap and used all of it before any text appeared. The code's fallback path hid the failure.
 
-**The log group already existed.** AgentCore creates a runtime's log group itself, with no retention. Creating it in infrastructure code failed with `ResourceAlreadyExists`. Set retention after the runtime exists, and point your alarms at the new group: ours still watched only Lambda groups.
+**The log group already existed.** AgentCore creates a runtime's log group itself, with no retention. Creating it in infrastructure code failed with `ResourceAlreadyExists`. Set retention after the runtime exists, and point your alarms at the new group: mine still watched only Lambda groups.
 
-**The runtime's own identity could not fetch API keys.** The workload identity created with the runtime is linked to the service, and our code could not get a token for it. We created a second workload identity for the key lookup.
+**The runtime's own identity could not fetch API keys.** The workload identity created with the runtime is linked to the service, and my code could not get a token for it. I created a second workload identity for the key lookup.
 
-**No model-call spans.** Nothing appears until the container is instrumented. Ours bundled the AWS SDK into one file, so auto-instrumentation could not patch it. Leaving the Bedrock client outside the bundle brought back a span per model call.
+**No model-call spans.** Nothing appears until the container is instrumented. Mine bundled the AWS SDK into one file, so auto-instrumentation could not patch it. Leaving the Bedrock client outside the bundle brought back a span per model call.
 
 ## What it looked like in production-style runs
 
@@ -133,7 +139,7 @@ In two pipeline runs on a development stage:
 - 555 succeeded. One failed, and its retry succeeded.
 - The two runs took 101 and 166 minutes end to end, with every step inside them well under the session limit.
 
-This is **not** a comparison with Lambda. We did not benchmark the two side by side on those workloads.
+This is **not** a comparison with Lambda. I did not benchmark the two side by side on those workloads.
 
 Quotas to check before a wide fan-out: new session creation (25 per second per account) and active sessions (2,500 in most Regions, 5,000 in two US Regions).
 
@@ -157,7 +163,7 @@ Model tokens are the same on both and are usually most of the bill.
 
 With equal memory, the two cost the same when the CPU is busy about half the time. With the second set of numbers, which is closer to what I measured below, they already break even at about a tenth.
 
-Short chats can go the other way, as the measurement below shows. A session also stays alive after it answers, and memory is billed for a session's lifetime, idle periods included. Runtime v2 reclaims idle memory after a while, but we have not measured how that shows on the bill. Stop sessions you are done with, or set a shorter idle timeout.
+Short chats can go the other way, as the measurement below shows. A session also stays alive after it answers, and memory is billed for a session's lifetime, idle periods included. Runtime v2 reclaims idle memory after a while, but I have not measured how that shows on the bill. Stop sessions you are done with, or set a shorter idle timeout.
 
 ### Same agent, both hosts
 
@@ -183,7 +189,7 @@ In absolute terms both are small: model tokens cost far more than either.
 - The work fits comfortably in 30 minutes.
 - Sessions are short. In the test above, Lambda's compute was about a third of the price.
 - It is request and response, with no need to keep state in memory.
-- It is CPU-bound. The AgentCore saving comes from not paying for CPU while waiting on a model. Our one heavy batch job never waits on a model, so we left it on Lambda.
+- It is CPU-bound. The AgentCore saving comes from not paying for CPU while waiting on a model. My one heavy batch job never waits on a model, so I left it on Lambda.
 - You rely on event sources, layers, SnapStart or other things the Lambda ecosystem gives you.
 - You want scale to zero with nothing left alive between requests.
 
