@@ -11,23 +11,23 @@ readMins: 3
 
 He desplegado tantos sitios estáticos en AWS que puedo hacerlo con los ojos cerrados, y ese es justo el problema. Bucket S3 privado, bloquear el acceso público, Origin Access Control, CloudFront, política del bucket, cabeceras de caché, rutas SPA, esperar y rezar para no haberme equivocado en una policy.
 
-Primero metí todo eso en un CLI en Go. Luego los agentes de código se volvieron buenos ejecutando comandos, y la pregunta pasó a ser: ¿por qué sigo escribiendo algo? El proyecto ahora es [`site-skills`](https://github.com/youssefframy/site-skills), una pequeña colección de skills para agentes.
+Primero metí todo eso en un CLI en Go. Luego los agentes de código se volvieron buenos ejecutando comandos, y la pregunta pasó a ser: ¿por qué sigo escribiendo algo? El proyecto ahora es [`site-skills`](https://github.com/youssefframy/site-skills), un repositorio de skills para agentes. La que hace este trabajo es `aws-site-deploy`.
 
-<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Resumen animado: la lista manual de AWS, pedirle al agente que despliegue, elegir un estilo de portfolio, aprobar los recursos y la insignia Starstruck">
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Resumen animado: pedirle a un agente de código que despliegue, aprobar los recursos, subir a un bucket S3 privado y el enlace HTTPS en línea">
   <source src="/videos/site-skills.mp4" type="video/mp4">
 </video>
 
-*La versión de 21 segundos, con sonido (en inglés).*
+*La versión de 15 segundos, con sonido (en inglés).*
 
 ## Instálalo y pídelo
 
 Necesitas Node.js para instalar y la AWS CLI para publicar.
 
 ```bash
-npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-site-deploy -g
+npx skills add youssefframy/site-skills --skill aws-site-deploy -g
 ```
 
-Abre una sesión nueva de tu agente y di lo que quieres: *«Build me a portfolio site.»* o *«Deploy the site in ./dist to AWS.»* Funciona con Claude Code, Kiro y otros agentes compatibles con el formato Agent Skills.
+Abre una sesión nueva de tu agente y di lo que quieres: *«Deploy the site in ./dist to AWS.»* Funciona con Claude Code, Kiro y otros agentes compatibles con el formato Agent Skills.
 
 ## aws-site-deploy: tu cuenta, tu sí
 
@@ -42,10 +42,6 @@ Lo que obtienes:
 - **Rutas SPA**, si tu aplicación las necesita
 
 El enlace tarda de 5 a 15 minutos en estar activo. Los cambios posteriores van al mismo sitio: vuelve a subir los archivos e invalida la caché en lugar de crear otro. También puede borrarlo todo, si se lo pides. El sitio está en tu cuenta, así que la factura también: normalmente unos céntimos al mes para un sitio pequeño.
-
-## portfolio-studio: para cuando aún no hay sitio
-
-Esta te entrevista, te ofrece 9 estilos (de neo-brutalismo a zine-magazine), construye un sitio estático y lo previsualiza en tu máquina. Tiene la instrucción de no inventar nunca proyectos, cifras ni testimonios. Cuando te guste, di *«put it online»* y la skill de despliegue toma el relevo.
 
 ## ¿Prefieres hacerlo a mano?
 

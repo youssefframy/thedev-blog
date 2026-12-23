@@ -2,6 +2,7 @@
 title: "Moving an agent from Lambda to AgentCore Runtime"
 description: "Agent sessions of up to 8 hours: what changes when you leave Lambda, what it costs, and the problems I hit."
 pubDate: 2026-12-23
+updatedDate: 2026-12-23
 category: AWS
 tags: [aws, agentcore, lambda, agents, serverless]
 glyph: "☁"
@@ -10,11 +11,11 @@ readMins: 9
 
 I had a pipeline of LLM agent steps running on Lambda, orchestrated by Step Functions. Some steps read for dozens of turns and did not fit in one invocation. On my development stage, I moved every model-calling step to Amazon Bedrock AgentCore Runtime. This is what changed, what broke, and when I would not bother.
 
-<video controls preload="none" playsinline poster="/videos/lambda-to-agentcore.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: a Lambda timeout, slicing the work, AgentCore sessions, what broke and when to stay on Lambda">
+<video controls preload="none" playsinline poster="/videos/lambda-to-agentcore.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: an agent step that did not fit in one Lambda invocation, the move to AgentCore Runtime, three problems and their fixes, and the verdict">
   <source src="/videos/lambda-to-agentcore.mp4" type="video/mp4">
 </video>
 
-*The 21-second version, with sound.*
+*The 15-second version, with sound.*
 
 ## Why I moved
 
@@ -111,25 +112,120 @@ Step Functions ◄────────────────────�
 
 Three rules made it behave:
 
-1. **One session per unit of work.** A retry gets a new session ID.
+1. **One session per unit of work.** I gave each retry a new session ID. Reusing it also works if a running call is never duplicated ([below](#a-retry-ran-on-top-of-the-first-attempt)).
 2. **The runtime reports the outcome itself**, with the same error names the Lambda used, so `Retry` and `Catch` did not change.
 3. **Each step has a host flag** (`lambda` or `agentcore`) set at deploy time, so rollback is a redeploy.
 
 You may not need the dispatcher. In a short test, Step Functions called `invokeAgentRuntime.waitForTaskToken` directly: the 202 showed up as `TaskSubmitted` and the state waited for the runtime's report. I kept the dispatcher until I had mapped the direct call's error names for every step.
 
-## What broke
+## What broke, and how to fix it
 
-**Sessions outlived their Step Functions state.** A state timed out and Step Functions moved on, but the session kept calling the model for 1.5 to 6 more minutes and then reported to a dead token. That is model spend nobody receives. Stopping the state machine does not stop a session. I now send the state's own time limit with the job, and the runtime ends its container when the limit passes or the task token is gone.
+None of these stopped the migration. For each one: what I did, and what the Strands and AgentCore docs offer. I ran the Strands Python behaviors below locally against a stub model. The docs options that I mark as new to me have not run on my pipeline.
 
-**A retry reused a session ID.** In the direct-call version, my usual `States.Timeout` retry ran a second attempt on the same session while the first could still be running. The fix was to drop that retry and call `stopRuntimeSession` on timeout.
+### Sessions outlived their Step Functions state
 
-**Every assistant call returned an empty answer.** I had copied `maxTokens` caps of 200 to 600 from the Lambdas. With reasoning on, reasoning tokens count against the cap and used all of it before any text appeared. The code's fallback path hid the failure.
+A state timed out and Step Functions moved on, but the session kept calling the model for 1.5 to 6 more minutes and then reported to a dead token. That is model spend nobody receives, and stopping the state machine does not stop a session.
 
-**The log group already existed.** AgentCore creates a runtime's log group itself, with no retention. Creating it in infrastructure code failed with `ResourceAlreadyExists`. Set retention after the runtime exists, and point your alarms at the new group: mine still watched only Lambda groups.
+**What I did:** I send the state's own time limit with the job, and the runtime ends its container when the limit passes or the task token is gone. One unit runs per session, so nothing else is lost.
 
-**The runtime's own identity could not fetch API keys.** The workload identity created with the runtime is linked to the service, and my code could not get a token for it. I created a second workload identity for the key lookup.
+```typescript
+if (Date.now() >= job.hardStopMs || taskTokenIsGone) {
+  process.exit(0); // also cuts an in-flight model call
+}
+```
 
-**No model-call spans.** Nothing appears until the container is instrumented. Mine bundled the AWS SDK into one file, so auto-instrumentation could not patch it. Leaving the Bedrock client outside the bundle brought back a span per model call.
+Cancelling from inside was not enough for my code: the SDK sleeps through its retries, and a nested agent had no signal.
+
+**What Strands offers for simpler agents:** a stop signal and a budget [per call](https://strandsagents.com/docs/user-guide/sdk/agents/agent-loop/index.md), which end the run cleanly instead of killing the process.
+
+```python
+stop = threading.Event()
+watchdog = threading.Timer(job["limitSeconds"] - 30, stop.set)  # before the state times out
+watchdog.start()
+
+result = await agent.invoke_async(
+    job["prompt"],
+    cancel_signal=stop,
+    limits={"turns": 40, "total_tokens": 500_000},
+)
+watchdog.cancel()
+# result.stop_reason: "cancelled", "limit_turns" or "limit_total_tokens"
+```
+
+Cancellation is checked between steps. For a tool that hangs, [`StopRuntimeSession`](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-stop-session.html) is the hard stop from outside. TypeScript has the same pair as `cancelSignal` and `limits`.
+
+### A retry ran on top of the first attempt
+
+In the direct-call version, my usual `States.Timeout` retry ran a second attempt on the same session while the first could still be running.
+
+**What I did:** dropped that retry and called `stopRuntimeSession` on timeout.
+
+**What the docs offer, new to me:** AWS [recommends a stable session ID across retries](https://aws.amazon.com/blogs/machine-learning/asynchronous-patterns-for-calling-amazon-bedrock-agentcore-agents-in-serverless-pipelines/), so a retry comes back to the session that holds the conversation. Keep the ID, and deduplicate the call:
+
+```python
+agent = agents.get(context.session_id)
+if agent is None:
+    agent = agents[context.session_id] = Agent(model=model, tools=tools)
+
+result = await agent.invoke_async(job["prompt"], idempotency_token=job["unitId"])
+```
+
+While the first call is still running, a second one with the same [token](https://strandsagents.com/docs/user-guide/sdk/agents/agent-loop/index.md) waits for it and gets the same result, with one model run. It only covers calls in flight: once the first has finished, the same token runs again. If the first attempt was stopped before the retry, the retry continues the same conversation. TypeScript has no `idempotency_token`; keep a map of running promises per unit.
+
+### Every assistant call returned an empty answer
+
+I had copied `maxTokens` caps of 200 to 600 from the Lambdas. With reasoning on, reasoning tokens count against the cap and used all of it before any text appeared. My own fallback path hid the failure.
+
+**Fix, new to me: let the error through.** Strands raises when a response hits the cap, so catch that case by name and fail the step:
+
+```python
+from strands.types.exceptions import MaxTokensReachedException
+
+try:
+    result = agent(prompt)
+except MaxTokensReachedException:
+    raise  # no fallback here: an empty answer is a failure
+```
+
+Then size the cap for the reasoning budget plus the answer. In TypeScript the error is `MaxTokensError`.
+
+### The log group already existed
+
+AgentCore creates a runtime's log group itself, with no retention, so declaring it in infrastructure code failed with `ResourceAlreadyExists`.
+
+**What I did, and the fix:** do not create it. Set retention on it after the runtime exists, from a deploy step or a custom resource, and point your alarms there (mine still watched only Lambda groups):
+
+```bash
+aws logs put-retention-policy \
+  --log-group-name /aws/bedrock-agentcore/runtimes/<runtime-id>-DEFAULT \
+  --retention-in-days 30
+```
+
+### The runtime's identity could not fetch API keys
+
+This is by design: [runtime-managed identities cannot request their own tokens](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/get-workload-access-token.html). My runtime loads its keys at start-up, outside any request.
+
+**What I did:** created a second workload identity for the key lookup. A workload identity you create yourself can request its own token, so this is a supported route and I kept it.
+
+**What the docs offer, new to me:** when callers sign in with a JWT, Runtime passes a token with each request, and `requires_api_key` (or `withApiKey` in TypeScript) picks it up with no second identity:
+
+```python
+from bedrock_agentcore.identity.auth import requires_api_key
+
+@requires_api_key(provider_name="my-provider")
+async def call_vendor(payload, *, api_key: str):
+    ...
+```
+
+My dispatcher calls the runtime with IAM, and I found nothing saying a token arrives that way.
+
+### No model-call spans
+
+My container bundled the AWS SDK into one file, so auto-instrumentation could not patch it.
+
+**What I did:** left the Bedrock client outside the bundle, which brought back a span per model call.
+
+Strands also [emits its own model and tool spans](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/supported-frameworks-strands.html), which Runtime exports with the AWS Distro for OpenTelemetry. My model calls already went through Strands when I saw none, so check your traces rather than assume.
 
 ## What it looked like in production-style runs
 
@@ -199,7 +295,7 @@ Move when a single unit of work needs more time than Lambda gives, when you are 
 
 1. Check today's Lambda limits.
 2. Decide who stops a session when the caller gives up.
-3. Use a new session ID for every retry.
+3. Decide what a retry does: resume the same session (stable ID and `idempotency_token`) or start fresh (new ID).
 4. Re-test token caps and fallbacks on the new host.
 5. Set log retention and move the alarms.
 6. Instrument the container and confirm you see model spans.
