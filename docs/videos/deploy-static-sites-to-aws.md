@@ -1,57 +1,61 @@
-# Video script: I taught my coding agent to deploy static sites to AWS securely
+# Video script: deploying static sites with aws-site-deploy
 
-21 seconds, 120 BPM, painted storybook look. Film `c` in the renderer's `film.html`, sound `c` in `audio2.py`.
-Cuts at 4.5, 8.5, 12 and 17, each a 0.25 s fade out and in through the dark.
+15.0 s, 128 BPM (32 beats of 0.46875 s), live architecture. Cuts at 1.88, 5.63, 8.44 and 12.66.
 
-Post: `src/content/blog/deploy-static-sites-to-aws.md`.
+Post: `src/content/blog/deploy-static-sites-to-aws.md`. Diagram: `diagram-skills`, from
+`../aws-blogs/brag-output/work/live/gen.py`. Names in the table such as `s3` are its `data-id`s.
 
-## Verdict seal: SHIP IT
+Deployment only.
 
-Supporting sentence from the post: "When you like it, say *"put it online"* and the deploy skill takes over."
+## Verdict: SHIP IT
 
-## Beats
+Supporting sentence from the post (its description): "ask in plain words, say yes, get an HTTPS link."
 
-Captions sit at the top in 9:16 and on the left in 16:9. Each fades in over 0.45 s. "Full" is the time it is fully visible.
+## Scenes
 
-| Start–end | Painted on screen | What Blip does | Blip's caption | Sound |
+Layout. 9:16: caption at the top of the safe area, diagram in the middle, the terminal checklist below it, all between 13% and 80%
+of the height. 16:9: caption and terminal checklist on the left, diagram on the right.
+
+| Start-end<br>Beat | Diagram and code panel | What moves | Caption | Sound |
 |---|---|---|---|---|
-| 0.0–1.5<br>1. Cold open | Night sky. Blip alone. | Bobs, eyes wide. | "another static site."<br>In 0.0. Full 0.45–1.5. | Signature at 0.0. |
-| 1.5–4.5<br>2. The pain | Tags pile up every 0.25 s from 1.5: "private bucket", "block public access", "origin access control", "CloudFront", "bucket policy", "cache headers", "SPA routing". A gold tag at 3.3: "…wait, and pray". | Eyes close at 1.5 and stay closed. | "eyes closed. that's the problem."<br>In 1.5. Full 1.95–4.25. | Chimes at 1.5, 2.0, 2.5, 3.0. |
-| 4.5–12.0<br>3. The fix | **Ask (4.5 to 8.5).** Dawn. The architecture diagram on a parchment card (4.6): Me, Coding agent (site skills), Amazon S3 private bucket, Amazon CloudFront, Visitors. A light travels from Me through the agent to S3 (5.3 to 6.7). Tag at 5.3: "“Deploy the site in ./dist to AWS.”"<br>**Styles (8.5 to 12.0).** Dawn. Nine painted frames pop in from 9.0 to 10.6, two labelled "neo-brutalism" and "zine-magazine". Tag at 9.0: "portfolio-studio: 9 styles". | Off screen. | "now i just ask."<br>In 4.6. Full 5.05–8.25.<br>"it interviews me. it offers 9 styles."<br>In 8.5. Full 8.95–11.75. | Chimes at 4.6, 9.0, 9.6, 10.2, 10.8. |
-| 12.0–17.0<br>4. The catch | Teal night. A house. "private S3 bucket" with the S3 icon (12.25), "CloudFront + HTTPS" with the CloudFront icon (12.5), "origin access control" (12.75). A button "create it?" (12.75) turns to "yes ✓" (13.25). "live in 5 to 15 minutes" (13.5). "small site: usually cents a month" (14.0). | Bobs above the button, eyes open. | "i say yes before it creates anything."<br>In 12.0. Full 12.45–16.75. | Chime at 13.25. The same thud at 13.5 and 14.0. |
-| 17.0–21.0<br>5. The verdict | Dawn. A gold star (17.3). "my first Starstruck badge" (17.4). The SHIP IT seal slams in at 18.5. URL at 19.0: thedev-blog.tech/blog/deploy-static-sites-to-aws | Bobs below the star, eyes happy. | "passed 16 stars. i am being normal about it."<br>In 17.5. Full 17.95–21.0. | Thud at 18.5. Signature at 20.0. |
+| 0.00-1.88<br>Hook | Camera on `me` and `agent`. Terminal: `Deploy the site in ./dist to AWS.` | The prompt types in by 0.70; a pulse runs `ask`. | i just ask. | E5, A5 at 0.00. Key clicks. |
+| 1.88-5.63<br>System | Whole diagram. The prompt stays. Below it a checklist, in by 2.34: `account 123456789012`, `private S3 bucket`, `CloudFront + OAC`, then `yes?`. | `s3` and `cloudfront` show as dashed outlines: not created yet. At 4.22 `yes` is typed, turns green, and a pulse runs `ask`. | it asks first. i say yes. | Kick and pulse bass enter. A click per line. Rising blip at 4.22. |
+| 5.63-8.44<br>Work 1 | Camera on `agent` and `s3`. Chip by `s3`: "never public". | `s3` turns solid; file packets run `upload` into it. | the bucket stays private. | Ticks with each packet. |
+| 8.44-12.66<br>Work 2 | Whole diagram. Chip by `cloudfront`: "5 to 15 minutes". Then `https://<id>.cloudfront.net`. | `cloudfront` turns solid and `oac` lights. At 10.31 a green pulse runs `link` back to `me` and the address appears. | then the link goes live. | Build under the bass. Blip at 10.31. |
+| 12.66-15.00<br>Verdict | Diagram dimmed. SHIP IT in mono, large. URL: thedev-blog.tech/blog/deploy-static-sites-to-aws | The verdict cuts in at 12.66, the URL at 13.13; a pulse keeps running `link` behind. | ask, say yes, get https. | Kick drops out. E5, A5 at 13.13. |
 
-Under every beat: wind, soft pads and mallet notes. The signature is E5 then A5, a quarter of a second apart.
+The checklist is a summary of what the agent asks and lists, not a transcript. Style it as a list, not as agent
+output.
 
-## Caption timing
+## Reading time
 
-| Caption | Words | Needs (s) | Has (s) |
+| Line | Words | Needs (s) | Settled for (s) |
 |---|---|---|---|
-| another static site. | 3 | 0.9 | 1.05 |
-| eyes closed. that's the problem. | 5 | 1.5 | 2.3 |
-| now i just ask. | 4 | 1.2 | 3.2 |
-| it interviews me. it offers 9 styles. | 7 | 2.1 | 2.8 |
-| i say yes before it creates anything. | 7 | 2.1 | 4.3 |
-| passed 16 stars. i am being normal about it. | 9 | 2.7 | 3.05 |
+| Deploy the site in ./dist to AWS. | 7 | 2.1 | 4.9 |
+| i just ask. | 3 | 0.9 | 1.7 |
+| checklist and `yes?` | 8 | 2.4 | 3.2 |
+| it asks first. i say yes. | 6 | 1.8 | 3.6 |
+| the bucket stays private. | 4 | 1.2 | 2.6 |
+| never public | 2 | 0.6 | 2.6 |
+| 5 to 15 minutes | 4 | 1.2 | 4.0 |
+| then the link goes live. | 5 | 1.5 | 4.0 |
+| ask, say yes, get https. | 5 | 1.5 | 2.1 |
 
 ## Where the words come from
 
 | On screen | Line in the post |
 |---|---|
-| Seven checklist tags, "eyes closed. that's the problem." | "I can do it with my eyes closed, and that's exactly the problem. Private S3 bucket, block public access, Origin Access Control, CloudFront, bucket policy, cache headers, SPA routing, wait, and pray..." |
-| "…wait, and pray" | "SPA routing, wait, and pray" |
-| "“Deploy the site in ./dist to AWS.”", "now i just ask." | "*"Deploy the site in ./dist to AWS."*" and "Install it, then just ask" |
-| "portfolio-studio: 9 styles", "it interviews me. it offers 9 styles.", two style names | "This one interviews you, offers 9 design styles (from neo-brutalism to zine-magazine)" |
-| "create it?", "yes ✓", "i say yes before it creates anything." | "Before it creates anything, it asks ... and waits for a **yes**." |
-| "private S3 bucket", "CloudFront + HTTPS", "origin access control" | The "What you get" list |
-| Diagram: Me "in plain words", "ask, then yes", Coding agent "site skills" | "ask in plain words, say yes" (description) and "`site-skills`, a small collection of agent skills" |
-| Diagram: "AWS CLI upload", "read via OAC", "HTTPS", CloudFront "CDN" | "The agent runs the AWS CLI itself", "it uploads again", "so only the CDN can read the bucket", "**HTTPS**" |
-| Diagram: Visitors "browsers" | Not in the post. |
-| "live in 5 to 15 minutes" | "The link takes 5 to 15 minutes to go live." |
-| "small site: usually cents a month" | "usually cents a month for a small one" |
-| "my first Starstruck badge", "passed 16 stars" | "I got my first Starstruck" and "The repo passed 16 stars" |
+| "Deploy the site in ./dist to AWS." | The same sentence under "Install it, then just ask" |
+| "i just ask." | "say what you want" |
+| Checklist, "it asks first. i say yes." | "it asks for your AWS profile and region, shows the account ID for you to confirm, lists what it is about to create, and waits for a **yes**." The account ID is a placeholder. |
+| "never public", "the bucket stays private." | "A private S3 bucket, never public" |
+| `CloudFront + OAC`, "read via OAC" | "CloudFront with Origin Access Control, so only the CDN can read the bucket" |
+| "AWS CLI upload", "aws-site-deploy" | "The agent runs the AWS CLI itself." and "The one that does this is `aws-site-deploy`." |
+| "5 to 15 minutes", "then the link goes live." | "The link takes 5 to 15 minutes to go live." |
+| `https://<id>.cloudfront.net` | "HTTPS, on a free `cloudfront.net` address" |
+| "ask, say yes, get https.", verdict | "ask in plain words, say yes, get an HTTPS link." |
 
 ## Share caption
 
-I taught my coding agent to deploy static sites to AWS: I ask in plain words, it asks before it creates anything, I say yes.
+I ask my coding agent to deploy a static site to AWS, say yes, and get an HTTPS link.
 https://thedev-blog.tech/blog/deploy-static-sites-to-aws/

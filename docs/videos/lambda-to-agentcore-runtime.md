@@ -1,55 +1,66 @@
-# Video script: Moving an agent from Lambda to AgentCore Runtime
+# Video script: Lambda to AgentCore Runtime
 
-21 seconds, 120 BPM, painted storybook look. Film `a` in the renderer's `film.html`, sound `a` in `audio2.py`.
-Cuts at 3.5, 7, 12.5 and 17, each a 0.25 s fade out and in through the dark.
+15.0 s, 128 BPM (32 beats of 0.46875 s), live architecture. Cuts at 1.88, 4.69, 7.50, 10.31 and 12.66.
 
-## Verdict seal: IT DEPENDS
+Post: `src/content/blog/lambda-to-agentcore-runtime.md`. Diagrams: `diagram-lambda-before` and `diagram-lambda`, from
+`../aws-blogs/brag-output/work/live/gen.py`. Names in the table such as `runtime` are its `data-id`s.
 
-Supporting sentence from the post: "Move when a single unit of work needs more time than Lambda gives, when you are writing checkpoint code only to dodge the clock, or when your agents spend most of their time waiting on a model and hold state worth keeping."
+## Verdict: IT DEPENDS
 
-## Beats
+Supporting sentence from the post: "Move when a single unit of work needs more time than Lambda gives, when you are
+writing checkpoint code only to dodge the clock, or when your agents spend most of their time waiting on a model and
+hold state worth keeping."
 
-Captions sit at the top in 9:16 and on the left in 16:9. Each fades in over 0.45 s. "Full" is the time it is fully visible.
+## Scenes
 
-| Start–end | Painted on screen | What Blip does | Blip's caption | Sound |
+Layout. 9:16: caption at the top of the safe area, diagram in the middle, code panel and tags below it, all between 13% and 80%
+of the height. 16:9: caption and code panel and tags on the left, diagram on the right.
+
+| Start-end<br>Beat | Diagram and code panel | What moves | Caption | Sound |
 |---|---|---|---|---|
-| 0.0–3.5<br>1. Cold open | Night sky. A scroll, and an hourglass that drains from 0.3 to 2.3. Tag from 0.7 with the Lambda icon: "AWS Lambda · was 15 min, now 30". | Bobs behind the scroll, eyes wide. | "it was still reading."<br>In 0.4. Full 0.85–3.25. | Signature at 0.0. A tick every 0.25 s from 0.3 to 2.05. Thud at 2.3. |
-| 3.5–7.0<br>2. The pain | Dusk. Tag at 4.2: "15 turns, then save and resume". Four scrolls pop in at 4.0, 4.5, 5.0 and 5.5, each with an "S3" tag and icon. | Eyes open, hops from left to right under the scrolls (3.8 to 6.4). | "it worked. every pass carried checkpoint code."<br>In 3.6. Full 4.05–6.75. | Chimes at 4.0, 4.5, 5.0, 5.5. |
-| 7.0–12.5<br>3. The fix | Dawn. The architecture diagram on a parchment card (7.1): AWS Step Functions, AWS Lambda dispatcher, Amazon Bedrock AgentCore runtime session, Amazon Bedrock model. A light travels from Step Functions through the dispatcher to AgentCore (7.8 to 9.2). Tag at 9.5: "sync 15 min · stream 60 min · async 8 h". | Off screen. | "on my dev stage, i moved."<br>In 7.1. Full 7.55–9.5.<br>"8 hours? only as a background job."<br>In 9.5. Full 9.95–12.25. | Chimes at 7.1 and 9.5. |
-| 12.5–17.0<br>4. The catch | Teal night. A dim house (12.6) and "ghost: 1.5–6 more minutes of model calls" (13.1). A blank note (14.0) and "empty: reasoning ate maxTokens" (14.1). "twins (direct call): same session ID" (15.2). | A faded Blip bobs at the dim house, eyes closed (13.0). Two small Blips appear as the twins, eyes open (15.0). | "then things broke."<br>In 12.5. Full 12.95–16.75. | The same thud at 13.0, 14.0, 15.0. |
-| 17.0–21.0<br>5. The verdict | Dawn. A lit house. "Fits comfortably in 30 minutes? Stay on Lambda." (17.3). The IT DEPENDS seal slams in at 18.0. URL at 18.5: thedev-blog.tech/blog/lambda-to-agentcore-runtime | In the doorway, eyes happy. | "i moved. you might not need to."<br>In 17.9. Full 18.35–21.0. | Thud at 18.0. Signature at 20.0. |
+| 0.00-1.88<br>Hook | `lambda-before`, zoomed on `step`. Chip under it: "one invocation". | A request runs along `start`; a bar fills on `step`, and the node turns red at 0.94. | it did not fit. | E5, A5 at 0.00. Kick from 0.00. Low hit at 0.94. |
+| 1.88-4.69<br>System | `lambda`, whole diagram. Chip by `runtime`: "async: up to 8 hours". | `dispatcher` and `runtime` light in order; a pulse runs `token`, `invoke`, `model`, then `report`. | so i moved it. | Pulse bass enters. A click at each node. |
+| 4.69-7.50<br>Work 1 | Camera on `runtime` and `sfn`. Code: `if (Date.now() >= job.hardStopMs || taskTokenIsGone) {` then `process.exit(0);`, highlighted. Tag: "end the container". | `sfn` dims as timed out while `model` keeps pulsing red. At 5.63 the pulse stops, `runtime` turns green and the code appears. | my sessions would not stop. | Low hit at 4.69. Rising two-note blip at 5.63. |
+| 7.50-10.31<br>Work 2 | Camera on `runtime` alone. Code: `idempotency_token=job["unitId"]`. Tag: "same ID, deduplicated in flight". | Two red run rings overlap inside `runtime`, one session. At 8.44 they merge into one green ring. No pulse on `invoke`: this happened in the direct-call version, not through the dispatcher. | my retry ran on top. | Low hit at 7.50. Blip at 8.44. |
+| 10.31-12.66<br>Work 3 | Camera on `runtime`, `model` and `provider`. Code: `except MaxTokensReachedException:` then `raise`, with `raise` highlighted. Tag: "fail the step". | An empty reply returns along `model`, red. At 11.25 it stops at `runtime` as a named error, and the code turns green. | my answers came back empty. | Low hit at 10.31. Blip at 11.25. |
+| 12.66-15.00<br>Verdict | Diagram dimmed. IT DEPENDS in mono, large. URL: thedev-blog.tech/blog/lambda-to-agentcore-runtime | The verdict cuts in at 12.66, the URL at 13.13; a pulse keeps running the request path behind. | long work moves. short stays. | Kick drops out. E5, A5 at 13.13. |
 
-Under every beat: wind, soft pads and mallet notes. The signature is E5 then A5, a quarter of a second apart.
+On screen from 7.50 to 12.66, small and fixed: "from the docs · not run on my pipeline".
 
-## Caption timing
+## Reading time
 
-| Caption | Words | Needs (s) | Has (s) |
+| Line | Words | Needs (s) | Settled for (s) |
 |---|---|---|---|
-| it was still reading. | 4 | 1.2 | 2.4 |
-| it worked. every pass carried checkpoint code. | 7 | 2.1 | 2.7 |
-| on my dev stage, i moved. | 6 | 1.8 | 1.95 |
-| 8 hours? only as a background job. | 7 | 2.1 | 2.3 |
-| then things broke. | 3 | 0.9 | 3.8 |
-| i moved. you might not need to. | 7 | 2.1 | 2.65 |
+| it did not fit. | 4 | 1.2 | 1.7 |
+| so i moved it. | 4 | 1.2 | 2.6 |
+| async: up to 8 hours | 5 | 1.5 | 2.6 |
+| my sessions would not stop. | 5 | 1.5 | 2.6 |
+| my retry ran on top. | 5 | 1.5 | 2.6 |
+| my answers came back empty. | 5 | 1.5 | 2.2 |
+| long work moves. short stays. | 5 | 1.5 | 1.8 |
+| from the docs · not run on my pipeline | 8 | 2.4 | 5.0 |
+| The hard-stop lines (from 5.63) | 4 | 1.2 | 1.7 |
+| `idempotency_token=job["unitId"]` (from 8.44) | 1 | 0.3 | 1.7 |
+| `except MaxTokensReachedException:` / `raise` (from 11.25) | 3 | 0.9 | 1.3 |
+
+The fix tags and code settle from the flip to the cut: 1.7 s, 1.7 s and 1.3 s. The longest tag needs 1.5 s.
 
 ## Where the words come from
 
 | On screen | Line in the post |
 |---|---|
-| "AWS Lambda · was 15 min, now 30" | "when a Lambda invocation stopped at 15 minutes" and "now says 1,800 seconds (30 minutes)" |
-| "it was still reading." | "Some steps read for dozens of turns and did not fit in one invocation." |
-| "15 turns, then save and resume", "S3", "it worked. every pass carried checkpoint code." | "run 15 turns, save the conversation to S3, resume in a new invocation. It worked, but every pass now carried checkpoint code" |
-| "on my dev stage, i moved." | "On my development stage, I moved every model-calling step to Amazon Bedrock AgentCore Runtime." |
-| "sync 15 min · stream 60 min · async 8 h", "8 hours? only as a background job." | The quota table, and "You do not get 8 hours by default in a request." |
-| "then things broke." | The heading "What broke" |
-| "ghost: 1.5–6 more minutes of model calls" | "the session kept calling the model for 1.5 to 6 more minutes" |
-| "empty: reasoning ate maxTokens" | "reasoning tokens count against the cap and used all of it before any text appeared" |
-| "twins (direct call): same session ID" | "In the direct-call version, my usual `States.Timeout` retry ran a second attempt on the same session" |
-| Diagram: Step Functions, Lambda dispatcher, AgentCore runtime session, "waitForTaskToken", "InvokeAgentRuntime", "SendTaskSuccess" | The flow under "Keeping Step Functions" |
-| Diagram: Amazon Bedrock "model", "model calls" | "Leaving the Bedrock client outside the bundle brought back a span per model call." |
-| "Fits comfortably in 30 minutes? Stay on Lambda." | "The work fits comfortably in 30 minutes." |
-| "i moved. you might not need to.", seal | "when I would not bother" and the "When to stay on Lambda" section |
+| "it did not fit.", "one invocation" | "Some steps read for dozens of turns and did not fit in one invocation." |
+| "so i moved it." | "I moved every model-calling step to Amazon Bedrock AgentCore Runtime." |
+| "async: up to 8 hours" | "Background (async) job: 8 hours" in the quota table |
+| Diagram edges and roles | The "Keeping Step Functions" block: `lambda:invoke.waitForTaskToken`, "dispatcher (small Lambda)", `InvokeAgentRuntime`, `SendTaskSuccess` |
+| `provider` node, "model calls" | "provider outages and hung model calls". The post does not name the pipeline's model host. |
+| "my sessions would not stop.", code, "stop signal + budget" | "Sessions outlived their Step Functions state" and "the runtime ends its container when the limit passes or the task token is gone" |
+| "my retry ran on top.", code, "same ID, deduplicated in flight" | "A retry ran on top of the first attempt", "In the direct-call version", "keep the ID, and deduplicate the call", "It only covers calls in flight" |
+| "my answers came back empty.", code, "fail the step" | "Every assistant call returned an empty answer" and "catch that case by name and fail the step" |
+| "from the docs · not run on my pipeline" | "The docs options that I mark as new to me have not run on my pipeline." |
+| "long work moves. short stays.", verdict | "When to stay on Lambda": "Sessions are short." and the sentence under Verdict |
 
 ## Share caption
 
-I moved my agent pipeline's model-calling steps from Lambda to AgentCore Runtime on my development stage. Here is what broke, and when I would not bother: https://thedev-blog.tech/blog/lambda-to-agentcore-runtime/
+I moved my agent steps from Lambda to AgentCore Runtime: what broke, how to get past it, and when I would stay.
+https://thedev-blog.tech/blog/lambda-to-agentcore-runtime/
