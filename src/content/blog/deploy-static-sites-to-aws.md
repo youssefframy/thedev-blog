@@ -1,57 +1,68 @@
 ---
-title: "I automated the secure way to deploy static sites to AWS"
-description: "The right way to host a static site on AWS is a twelve-step ritual. So I turned it into one command."
+title: "I taught my coding agent to deploy static sites to AWS securely"
+description: "Hosting a static site properly on AWS is a long ritual. I turned it into an agent skill: ask in plain words, say yes, get an HTTPS link."
 pubDate: 2026-06-08
+updatedDate: 2026-12-23
 category: Projects
-tags: [projects, aws, cli]
+tags: [projects, aws, agents, skills]
 glyph: "⚑"
-readMins: 4
+readMins: 3
 ---
 
-I've deployed enough static sites to AWS that I can do it with my eyes closed — and that's exactly the problem. Every single time, I run the same twelve-step ritual: create a private S3 bucket, block public access, wire up an Origin Access Control, stand up a CloudFront distribution, set cache headers, add the SPA error-routing rules, wait fifteen minutes, and pray I didn't fat-finger a policy.
+I've deployed enough static sites to AWS that I can do it with my eyes closed, and that's exactly the problem. Private S3 bucket, block public access, Origin Access Control, CloudFront, bucket policy, cache headers, SPA routing, wait, and pray I didn't fat-finger a policy.
 
-None of it is hard. All of it is boring. And boring, repetitive work that touches security policies is exactly the kind of thing humans get wrong.
+First I wrapped all of that in a Go CLI. Then coding agents got good at running commands, and the better question became: why am I typing anything at all? So the project is now [`site-skills`](https://github.com/youssefframy/site-skills), a small collection of agent skills.
 
-## The secure-by-default tax
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Animated summary: the manual AWS checklist, asking an agent to deploy, approving the resources, and picking a portfolio style">
+  <source src="/videos/site-skills.mp4" type="video/mp4">
+</video>
 
-The "right" way to host a static site on AWS isn't the obvious way. The obvious way is a public S3 bucket with website hosting switched on — and it works, right up until you realize you've got an open bucket, no HTTPS, and no CDN. The actually-recommended setup is private S3 + CloudFront + Origin Access Control, so the bucket is never publicly reachable and everything is served over HTTPS at the edge.
+*The 20-second version, with sound.*
 
-That's more secure. It's also five more services to configure correctly, every time. Most tutorials stop at the public-bucket version because the secure version has too many moving parts to fit in a blog post. So people ship the insecure one.
+## Install it, then just ask
 
-## So I wrapped the boring parts in a CLI
-
-I built [`aws-deploy-static-site`](https://github.com/youssefframy/aws-deploy-static-site) — a small Go CLI that does the whole secure setup from one interactive prompt. You point it at your build folder, answer a few questions, and it provisions the private bucket, the OAC, the CloudFront distribution, the cache headers, and the SPA fallback routing for you.
+You need Node.js to install, and the AWS CLI to publish.
 
 ```bash
-git clone https://github.com/youssefframy/aws-deploy-static-site.git
-cd aws-deploy-static-site
+npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-site-deploy -g
+```
+
+Start a new agent session and say what you want: *"Build me a portfolio site."* or *"Deploy the site in ./dist to AWS."* It works with Claude Code, Kiro and other agents that support the Agent Skills format.
+
+## aws-site-deploy: your account, your yes
+
+The agent runs the AWS CLI itself. There is no extra deploy tool to install. Before it creates anything, it asks for your AWS profile and region, shows the account ID for you to confirm, lists what it is about to create, and waits for a **yes**.
+
+What you get:
+
+- **A private S3 bucket**, never public
+- **CloudFront with Origin Access Control**, so only the CDN can read the bucket
+- **HTTPS**, on a free `cloudfront.net` address
+- **Cache headers** that keep assets for a year and always revalidate HTML
+- **SPA routing**, if your app needs it
+
+The link takes 5 to 15 minutes to go live. Later changes go to the same site: it uploads again and invalidates the cache instead of creating a second one. It can also tear everything down, when you ask. The site is in your account, so the bill is yours too, usually cents a month for a small one.
+
+## portfolio-studio: for when there is no site yet
+
+This one interviews you, offers 9 design styles (from neo-brutalism to zine-magazine), builds a static site and previews it on your machine. It is told never to invent projects, numbers or testimonials. When you like it, say *"put it online"* and the deploy skill takes over.
+
+## Prefer to do it by hand?
+
+The original [Go CLI](https://github.com/youssefframy/site-skills/blob/HEAD/docs/go-cli.md) is still in the repo:
+
+```bash
+git clone https://github.com/youssefframy/site-skills.git
+cd site-skills
 go run main.go
 ```
 
-It asks whether you're deploying a plain static site or an SPA, where your files live, and which region — then it handles the rest. No Terraform to learn, no console clicking, no half-remembered policy JSON. Ten to fifteen minutes later (that's CloudFront propagating, not me) you've got a live HTTPS URL. Prefer not to install Go? There are pre-built binaries for macOS, Linux, and Windows on the releases page.
+## I got my first Starstruck ⭐
 
-## What it actually sets up
+The repo passed 16 stars and GitHub gave me the Starstruck badge. It's a small number and I'm ridiculously happy about it. Thank you to everyone who clicked that button.
 
-Behind the prompts, every deploy gets the secure-by-default treatment:
+![GitHub Starstruck achievement unlocked on December 8 for the site-skills repository](/images/blog/starstruck.png)
 
-- **Private S3 bucket** with public access fully blocked
-- **CloudFront + Origin Access Control** so the bucket is only reachable through the CDN
-- **HTTPS-only** access at the edge
-- **Sensible cache headers** on your assets
-- **SPA error routing** so client-side routes stop 404-ing
+## Come break it
 
-The defaults are the secure ones. You'd have to go out of your way to ship something open.
-
-## Who it's for
-
-This isn't for the AWS wizard who already has a CDK stack they love. It's for the developer who knows their way around a terminal, has credentials configured, and just wants their site live without becoming a part-time cloud architect first. Basic AWS knowledge and the right IAM permissions — that's the whole bar.
-
-## It's open — come break it
-
-Issues and pull requests are genuinely welcome. The repo is intentionally small: around 400 lines of Go, no frameworks, no magic. If you want to add support for custom CloudFront behaviors, WAF integration, or your own deploy workflow — the surface area is easy to navigate. If it breaks on your setup, open an issue with your region and bucket name (minus any credentials, obviously). I'll look at it.
-
-## The lesson
-
-I built this because I was tired of doing it by hand. I open-sourced it because I still remember how opaque AWS felt the first time I opened the console. If it saves you an afternoon of reading CloudFront docs — or stops you from shipping an open bucket — then it did its job.
-
-There's more to do. The next post covers what I'm building next to make this tool genuinely production-ready — better error messages, teardown support, and a few things that came up in the first round of real-world use. If that sounds useful, [subscribe via RSS](/rss) or check back soon.
+[The repo is here](https://github.com/youssefframy/site-skills). Each skill ships with test prompts and graders, so if you add one or change one, there is something to check it against. Issues and pull requests are welcome. Leave your credentials out of them, obviously.

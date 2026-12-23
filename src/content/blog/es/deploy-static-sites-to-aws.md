@@ -1,57 +1,68 @@
 ---
-title: "Automaticé la forma correcta de desplegar sitios estáticos en AWS"
-description: "La forma correcta de alojar un sitio estático en AWS es un ritual de doce pasos. Lo convertí en un comando."
+title: "Enseñé a mi agente de código a desplegar sitios estáticos en AWS de forma segura"
+description: "Alojar bien un sitio estático en AWS es un ritual largo. Lo convertí en una skill de agente: pídelo con tus palabras, di que sí y recibe un enlace HTTPS."
 pubDate: 2026-06-08
+updatedDate: 2026-12-23
 category: Projects
-tags: [projects, aws, cli]
+tags: [projects, aws, agents, skills]
 glyph: "⚑"
-readMins: 4
+readMins: 3
 ---
 
-He desplegado suficientes sitios estáticos en AWS como para hacerlo con los ojos cerrados — y ese es exactamente el problema. Cada vez, repito el mismo ritual de doce pasos: crear un bucket S3 privado, bloquear el acceso público, configurar un Origin Access Control, levantar una distribución de CloudFront, establecer los encabezados de caché, agregar las reglas de enrutamiento de errores para SPA, esperar quince minutos, y rezar para no haber cometido un error tipográfico en alguna policy.
+He desplegado tantos sitios estáticos en AWS que puedo hacerlo con los ojos cerrados, y ese es justo el problema. Bucket S3 privado, bloquear el acceso público, Origin Access Control, CloudFront, política del bucket, cabeceras de caché, rutas SPA, esperar y rezar para no haberme equivocado en una policy.
 
-Nada de esto es difícil. Todo es aburrido. Y el trabajo aburrido y repetitivo que toca las políticas de seguridad es exactamente el tipo de trabajo en el que los humanos se equivocan.
+Primero metí todo eso en un CLI en Go. Luego los agentes de código se volvieron buenos ejecutando comandos, y la pregunta pasó a ser: ¿por qué sigo escribiendo algo? El proyecto ahora es [`site-skills`](https://github.com/youssefframy/site-skills), una pequeña colección de skills para agentes.
 
-## El impuesto del secure-by-default
+<video controls preload="none" playsinline poster="/videos/site-skills.jpg" width="1920" height="1080" style="width:100%;height:auto;border:3px solid var(--border-color);border-radius:6px;box-shadow:var(--shadow)" aria-label="Resumen animado: la lista manual de AWS, pedirle al agente que despliegue, aprobar los recursos y elegir un estilo de portfolio">
+  <source src="/videos/site-skills.mp4" type="video/mp4">
+</video>
 
-La forma "correcta" de alojar un sitio estático en AWS no es la forma obvia. La forma obvia es un bucket S3 público con website hosting activado — y funciona, hasta que te das cuenta de que tienes un bucket abierto, sin HTTPS y sin CDN. La configuración realmente recomendada es S3 privado + CloudFront + Origin Access Control, para que el bucket nunca sea accesible públicamente y todo se sirva sobre HTTPS en el edge.
+*La versión de 20 segundos, con sonido (en inglés).*
 
-Es más seguro. También son cinco servicios más que configurar correctamente, cada vez. La mayoría de los tutoriales se detienen en la versión con bucket público porque la versión segura tiene demasiadas piezas en movimiento para caber en un artículo. Así que la gente despliega la versión insegura.
+## Instálalo y pídelo
 
-## Entonces envolví las partes aburridas en un CLI
-
-Construí [`aws-deploy-static-site`](https://github.com/youssefframy/aws-deploy-static-site) — un pequeño CLI en Go que hace toda la configuración segura desde un único prompt interactivo. Apuntas al directorio de build, respondes unas pocas preguntas, y aprovisiona el bucket privado, el OAC, la distribución de CloudFront, los encabezados de caché y el enrutamiento de fallback para SPA.
+Necesitas Node.js para instalar y la AWS CLI para publicar.
 
 ```bash
-git clone https://github.com/youssefframy/aws-deploy-static-site.git
-cd aws-deploy-static-site
+npx skills add youssefframy/site-skills --skill portfolio-studio --skill aws-site-deploy -g
+```
+
+Abre una sesión nueva de tu agente y di lo que quieres: *«Build me a portfolio site.»* o *«Deploy the site in ./dist to AWS.»* Funciona con Claude Code, Kiro y otros agentes compatibles con el formato Agent Skills.
+
+## aws-site-deploy: tu cuenta, tu sí
+
+El agente ejecuta la AWS CLI por sí mismo. No hay otra herramienta de despliegue que instalar. Antes de crear nada, pide tu perfil de AWS y la región, muestra el ID de la cuenta para que lo confirmes, enumera lo que va a crear y espera un **sí**.
+
+Lo que obtienes:
+
+- **Un bucket S3 privado**, nunca público
+- **CloudFront con Origin Access Control**, para que solo la CDN pueda leer el bucket
+- **HTTPS**, en una dirección `cloudfront.net` gratuita
+- **Cabeceras de caché**: los assets se guardan un año y el HTML siempre se revalida
+- **Rutas SPA**, si tu aplicación las necesita
+
+El enlace tarda de 5 a 15 minutos en estar activo. Los cambios posteriores van al mismo sitio: vuelve a subir los archivos e invalida la caché en lugar de crear otro. También puede borrarlo todo, si se lo pides. El sitio está en tu cuenta, así que la factura también: normalmente unos céntimos al mes para un sitio pequeño.
+
+## portfolio-studio: para cuando aún no hay sitio
+
+Esta te entrevista, te ofrece 9 estilos (de neo-brutalismo a zine-magazine), construye un sitio estático y lo previsualiza en tu máquina. Tiene la instrucción de no inventar nunca proyectos, cifras ni testimonios. Cuando te guste, di *«put it online»* y la skill de despliegue toma el relevo.
+
+## ¿Prefieres hacerlo a mano?
+
+El [CLI en Go](https://github.com/youssefframy/site-skills/blob/HEAD/docs/go-cli.md) original sigue en el repositorio:
+
+```bash
+git clone https://github.com/youssefframy/site-skills.git
+cd site-skills
 go run main.go
 ```
 
-Pregunta si estás desplegando un sitio estático simple o una SPA, dónde están tus archivos y qué región — luego maneja el resto. Sin Terraform que aprender, sin clics en la consola, sin JSON de policy a medias recordado. Diez o quince minutos después (eso es CloudFront propagando, no yo) tienes una URL HTTPS funcionando. ¿Prefieres no instalar Go? Hay binarios precompilados para macOS, Linux y Windows en la página de releases.
+## Conseguí mi primer Starstruck ⭐
 
-## Lo que configura realmente
+El repositorio pasó de las 16 estrellas y GitHub me dio la insignia Starstruck. Es un número pequeño y estoy ridículamente contento. Gracias a todas las personas que pulsaron ese botón.
 
-Detrás de los prompts, cada despliegue recibe el tratamiento secure-by-default:
+![Logro Starstruck de GitHub desbloqueado el 8 de diciembre por el repositorio site-skills](/images/blog/starstruck.png)
 
-- **Bucket S3 privado** con el acceso público completamente bloqueado
-- **CloudFront + Origin Access Control** para que el bucket solo sea accesible a través del CDN
-- **Acceso solo por HTTPS** en el edge
-- **Encabezados de caché razonables** en los assets
-- **Enrutamiento de errores para SPA** para que las rutas del lado del cliente dejen de dar 404
+## Ven a romperlo
 
-Los valores predeterminados son los seguros. Tendrías que esforzarte para desplegar algo abierto.
-
-## Para quién es esto
-
-No es para el mago de AWS que ya tiene un stack de CDK que ama. Es para el desarrollador que conoce su terminal, tiene las credenciales configuradas y simplemente quiere su sitio en línea sin convertirse en un arquitecto cloud a tiempo parcial. Conocimientos básicos de AWS y los permisos IAM correctos — esa es toda la barra.
-
-## Está abierto — vengan a romperlo
-
-Los issues y pull requests son bienvenidos de verdad. El repo es intencionalmente pequeño: alrededor de 400 líneas de Go, sin frameworks, sin magia. Si quieres agregar soporte para comportamientos de CloudFront personalizados, integración con WAF, o tu propio flujo de despliegue — la superficie es fácil de navegar. Si falla en tu entorno, abre un issue con tu región y el nombre del bucket (sin credenciales, obviamente). Lo revisaré.
-
-## La lección
-
-Lo construí porque estaba cansado de hacerlo a mano. Lo publiqué como open source porque todavía recuerdo lo opaco que se veía AWS la primera vez que abrí la consola. Si te ahorra una tarde de leer documentación de CloudFront — o te evita desplegar un bucket abierto — entonces hizo su trabajo.
-
-Hay más por hacer. El siguiente artículo cubre lo que estoy construyendo a continuación para hacer esta herramienta genuinamente lista para producción — mejores mensajes de error, soporte de teardown, y algunas cosas que surgieron en el primer ciclo de uso en el mundo real. Si eso te parece útil, [suscríbete por RSS](/rss) o vuelve pronto.
+[El repositorio está aquí](https://github.com/youssefframy/site-skills). Cada skill incluye prompts de prueba y evaluadores, así que si añades o cambias una, hay con qué comprobarla. Las issues y pull requests son bienvenidas. Sin tus credenciales, obviamente.
